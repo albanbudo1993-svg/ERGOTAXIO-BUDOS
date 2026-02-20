@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BUDOS CONSTRUCTION - Εργοτάξια PRO</title>
+<style>
+  body{font-family:Arial;background:#eef2f7;margin:0}
+  header{background:#0b2c4d;color:#fff;padding:14px;text-align:center;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+  header img{height:55px;object-fit:contain;background:#fff;padding:4px;border-radius:6px}
+  .container{padding:15px;max-width:1180px;margin:0 auto}
+  .topBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .topBar label{background:#fff;border:1px solid #d9e1ea;border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center}
+  .topBar input[type="date"]{padding:6px;border:1px solid #cfd8e3;border-radius:8px}
+  button{padding:7px 10px;margin:2px;border:none;border-radius:8px;cursor:pointer;font-size:13px}
+  .primary{background:#0b2c4d;color:#fff}
+  .accent{background:#16a085;color:#fff}
+  .soft{background:#eef2f7;border:1px solid #d9e1ea;color:#111}
+  .edit{background:#2980b9;color:#fff}
+  .toggle{background:#e67e22;color:#fff}
+  .restore{background:#16a085;color:#fff}
+  .danger{background:#8e44ad;color:#fff}
+  .logoCenter{display:flex;justify-content:center;margin:14px 0 0}
+  .logoCenter img{height:115px;max-width:92%;object-fit:contain}
+  .card{background:#fbfcfe;border:1px solid #e3e9f2;border-radius:12px;padding:12px;margin-top:10px}
+  .note{font-size:12px;color:#6b7785;margin-top:8px}
+  .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef6ff;color:#0b2c4d;font-weight:700;margin:3px 6px 0 0}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .small{width:140px;padding:6px;margin:4px;border:1px solid #cfd8e3;border-radius:8px}
+  .wide{width:min(640px, 96%);padding:7px;margin:4px;border:1px solid #cfd8e3;border-radius:10px}
+  select{padding:7px;border:1px solid #cfd8e3;border-radius:10px;background:#fff;max-width:96%}
+  table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px;border-radius:12px;overflow:hidden}
+  th,td{border:1px solid #d9e1ea;padding:8px;text-align:center;font-size:13px}
+  th{background:#f6f8fb}
+  .itemRow{display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #e3e9f2;border-radius:12px;margin-bottom:10px;background:#fbfcfe}
+  .itemRow .title{font-weight:700;color:#12263a}
+  .itemRow .sub{color:#5b6b7c;font-weight:400;margin-left:8px}
+  .itemActions button{margin-left:6px}
+
+  /* modal */
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;padding:12px}
+  .modal-content{position:relative;background:#fff;margin:3% auto;padding:14px;width:95%;max-width:1120px;max-height:90%;overflow:auto;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .closeBtn{position:absolute;top:10px;right:10px;z-index:10000;background:#f2f4f8;color:#111;border:1px solid #d9e1ea;border-radius:10px;padding:6px 10px;font-weight:800}
+  .noPrint{display:inline-block}
+
+  /* print */
+  @media print{
+    @page{size:A4 landscape;margin:8mm}
+    body > *{visibility:hidden !important}
+    #printRoot, #printRoot *{visibility:visible !important}
+    #printRoot{display:block !important;position:absolute;left:0;top:0;width:100%}
+    .noPrint{display:none !important}
+  }
+  .printPage{position:relative}
+  .printPage::before{
+    content:"";position:fixed;left:0;top:0;right:0;bottom:0;
+    background:url("logo.png") center/70% no-repeat;opacity:.06;z-index:0;pointer-events:none
+  }
+  .printPage .printContent{position:relative;z-index:1}
+  .printHeader{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:8px;border-bottom:2px solid #e3e9f2;padding-bottom:6px}
+  .printHeader img{height:72px;object-fit:contain}
+  .printTitle{font-size:17px;font-weight:800;color:#12263a}
+  .printMeta{font-size:12.5px;color:#425466;line-height:1.35}
+  .compact th,.compact td{padding:4px 6px;font-size:11.5px}
+  .sectionTitle{font-weight:800;color:#12263a;margin:6px 0 4px;font-size:13px}
+  .totBox{border:1px solid #e3e9f2;border-radius:12px;padding:8px;background:#fbfcfe;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12.5px;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Logo">
+  BUDOS CONSTRUCTION - Εργοτάξια PRO
+</header>
+
+<div class="container">
+  <div class="topBar">
+    <label><b>Ημερομηνία:</b> <input type="date" id="selectedDate"></label>
+    <button class="primary" onclick="openSites()">Εργοτάξια</button>
+    <button class="soft" onclick="openBuildingsHub()">Κτίρια (Προφίλ)</button>
+    <button class="soft" onclick="openRates()">Κόστη Ημέρας (Τεχνίτες/Εργάτες)</button>
+    <button class="soft" onclick="openMachines()">Μηχανήματα</button>
+    <button class="soft" onclick="openMaterials()">Υλικά (Προφίλ)</button>
+    <button class="soft" onclick="openWorks('apol')">Απολογιστικές Εργασίες</button>
+    <button class="soft" onclick="openWorks('erg')">Εργολαβικές Εργασίες</button>
+  </div>
+
+  <div class="logoCenter"><img src="logo.png" alt="Logo"></div>
+  <div id="home"></div>
+</div>
+
+<div id="modal" class="modal" onclick="closeIfBackdrop(event)">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <button class="closeBtn noPrint" type="button" onclick="closeModal()">X</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="printRoot" style="display:none;"></div>
+
+<script>
+/* ============ CONFIG ============ */
+const PROFIT_RATE = 0.25; // 25% εργολαβικό όφελος πάνω στα απολογιστικά εργατικά
+
+const K = {
+  sites:"bc_sites_pro_final",
+  siteData:"bc_siteData_pro_final",     // per site: {buildings:[], declarations:{[dateKey]:decl}}
+  rates:"bc_rates_pro_final",           // {technicianDaily, workerDaily}
+  machines:"bc_machines_pro_final",     // {id,name,dailyCost,hourlyCost,modeDefault,hidden}
+  materials:"bc_materials_pro_final",   // {id,name,unit,unitCost,supplier,hidden}
+  worksA:"bc_worksA_pro_final",         // {id,name,hidden}
+  worksE:"bc_worksE_pro_final"          // {id,name,unitType,pricePerUnit,hidden}
+};
+
+function load(key, fallback){ try{ const raw=localStorage.getItem(key); return raw?JSON.parse(raw):fallback; }catch{ return fallback; } }
+function saveAll(){
+  localStorage.setItem(K.sites, JSON.stringify(state.sites));
+  localStorage.setItem(K.siteData, JSON.stringify(state.siteData));
+  localStorage.setItem(K.rates, JSON.stringify(state.rates));
+  localStorage.setItem(K.machines, JSON.stringify(state.machines));
+  localStorage.setItem(K.materials, JSON.stringify(state.materials));
+  localStorage.setItem(K.worksA, JSON.stringify(state.worksA));
+  localStorage.setItem(K.worksE, JSON.stringify(state.worksE));
+}
+function num(v){ const n=parseFloat(v); return Number.isFinite(n)?n:0; }
+function esc(s){ return String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+function escAttr(s){ return esc(s).replaceAll("\\n"," "); }
+
+const state = {
+  sites: load(K.sites, []),
+  siteData: load(K.siteData, {}),
+  rates: load(K.rates, {technicianDaily:0, workerDaily:0}),
+  machines: load(K.machines, []),
+  materials: load(K.materials, []),
+  worksA: load(K.worksA, []),
+  worksE: load(K.worksE, [])
+};
+
+function normalize(){
+  state.sites.forEach(s=>{ if(typeof s.hidden!=="boolean") s.hidden=false; });
+  state.machines.forEach(m=>{
+    if(typeof m.hidden!=="boolean") m.hidden=false;
+    m.dailyCost=num(m.dailyCost); m.hourlyCost=num(m.hourlyCost);
+    if(m.modeDefault!=="daily") m.modeDefault="hourly";
+  });
+  state.materials.forEach(x=>{
+    if(typeof x.hidden!=="boolean") x.hidden=false;
+    x.unitCost=num(x.unitCost);
+    x.unit=(x.unit||"μον.").trim();
+  });
+  state.worksA.forEach(w=>{ if(typeof w.hidden!=="boolean") w.hidden=false; });
+  state.worksE.forEach(w=>{
+    if(typeof w.hidden!=="boolean") w.hidden=false;
+    if(!["m2","lm","apokopi"].includes(w.unitType)) w.unitType="apokopi";
+    w.pricePerUnit=num(w.pricePerUnit);
+  });
+  state.rates.technicianDaily=num(state.rates.technicianDaily);
+  state.rates.workerDaily=num(state.rates.workerDaily);
+
+  Object.keys(state.siteData).forEach(siteId=>{
+    const s=state.siteData[siteId];
+    if(!s) state.siteData[siteId]={buildings:[], declarations:{}};
+    if(!Array.isArray(state.siteData[siteId].buildings)) state.siteData[siteId].buildings=[];
+    if(!state.siteData[siteId].declarations) state.siteData[siteId].declarations={};
+  });
+}
+function ensureSite(siteId){
+  if(!state.siteData[siteId]) state.siteData[siteId]={buildings:[], declarations:{}};
+  if(!Array.isArray(state.siteData[siteId].buildings)) state.siteData[siteId].buildings=[];
+  if(!state.siteData[siteId].declarations) state.siteData[siteId].declarations={};
+}
+normalize(); saveAll();
+
+/* ============ DATE (no UTC shift) ============ */
+function pad2(n){ return String(n).padStart(2,"0"); }
+function keyFromYMD(y,m1,d){ return `${y}-${pad2(m1)}-${pad2(d)}`; }
+function parseKey(key){ const [y,m,d]=key.split("-").map(Number); return {y,m,d}; }
+function safeDate(y,m0,d){ return new Date(y,m0,d,12,0,0); }
+function todayKey(){ const now=new Date(); return keyFromYMD(now.getFullYear(), now.getMonth()+1, now.getDate()); }
+function getSelectedKey(){ return document.getElementById("selectedDate").value; }
+function startOfWeekKey(dateKey){
+  const {y,m,d}=parseKey(dateKey);
+  const dt=safeDate(y,m-1,d);
+  const day=dt.getDay(); // 0 Sun
+  const diff=(day===0)?6:(day-1); // Monday start
+  dt.setDate(dt.getDate()-diff);
+  return keyFromYMD(dt.getFullYear(), dt.getMonth()+1, dt.getDate());
+}
+function addDaysKey(dateKey, add){
+  const {y,m,d}=parseKey(dateKey);
+  const dt=safeDate(y,m-1,d);
+  dt.setDate(dt.getDate()+add);
+  return keyFromYMD(dt.getFullYear(), dt.getMonth()+1, dt.getDate());
+}
+function getMonthCtx(){
+  const {y,m,d}=parseKey(getSelectedKey());
+  const dt=safeDate(y,m-1,d);
+  const year=dt.getFullYear();
+  const month0=dt.getMonth();
+  const days=new Date(year, month0+1, 0).getDate();
+  const monthName=dt.toLocaleString("el-GR",{month:"long"});
+  return {year, month0, days, monthName};
+}
+
+/* ============ MODAL ============ */
+function openModal(html){
+  document.getElementById("modalBody").innerHTML=html;
+  document.getElementById("modal").style.display="block";
+}
+function closeModal(){ document.getElementById("modal").style.display="none"; }
+function closeIfBackdrop(e){ if(e.target && e.target.id==="modal") closeModal(); }
+
+/* ============ PRINT (iPhone safe) ============ */
+function printWithAssets(){
+  const modalBody=document.getElementById("modalBody");
+  const printRoot=document.getElementById("printRoot");
+  const area=modalBody.querySelector("#printArea");
+  if(!area){ window.print(); return; }
+
+  printRoot.innerHTML="";
+  printRoot.appendChild(area.cloneNode(true));
+  printRoot.style.display="block";
+
+  const imgs=Array.from(printRoot.querySelectorAll("img"));
+  const waits=imgs.map(img=>{
+    if(img.complete && img.naturalWidth>0) return Promise.resolve();
+    return new Promise(res=>{ img.onload=res; img.onerror=res; });
+  });
+
+  Promise.all(waits).then(()=>{
+    requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>window.print(),150)));
+  });
+}
+window.addEventListener("afterprint", ()=>{
+  const pr=document.getElementById("printRoot");
+  pr.innerHTML=""; pr.style.display="none";
+});
+
+/* ============ HOME ============ */
+document.getElementById("selectedDate").value=todayKey();
+document.getElementById("selectedDate").addEventListener("change", renderHome);
+
+function computeTotalsRangeAllSites(startKey, endKey){
+  const activeSites = state.sites.filter(s=>!s.hidden);
+  const sum = { laborTotal:0, machTotal:0, matTotal:0, ergTotal:0, grand:0 };
+  activeSites.forEach(s=>{
+    const t = computeTotalsRange(s.id, startKey, endKey);
+    sum.laborTotal += t.laborTotal||0;
+    sum.machTotal  += t.machTotal||0;
+    sum.matTotal   += t.matTotal||0;
+    sum.ergTotal   += t.ergTotal||0;
+    sum.grand      += t.grand||0;
+  });
+  return sum;
+}
+
+function computeAggForRangeAllSites(startKey, endKey){
+  const activeSites = state.sites.filter(s=>!s.hidden);
+  const agg = { machines:{}, materials:{} };
+  activeSites.forEach(s=>{
+    // machines by name
+    let cur=startKey, guard=0;
+    while(true){
+      const d = getDecl(s.id, cur);
+      (d.machinesUsed||[]).forEach(ln=>{
+        const m = state.machines.find(x=>x.id===ln.machineId);
+        if(!m) return;
+        const k=m.name;
+        if(!agg.machines[k]) agg.machines[k]={name:k, cost:0};
+        if(ln.mode==="hourly") agg.machines[k].cost += (num(ln.hours)*num(m.hourlyCost));
+        else agg.machines[k].cost += num(m.dailyCost);
+      });
+      (d.materialsUsed||[]).forEach(ln=>{
+        const mm = state.materials.find(x=>x.id===ln.materialId);
+        if(!mm) return;
+        const k=mm.name;
+        if(!agg.materials[k]) agg.materials[k]={name:k, cost:0};
+        agg.materials[k].cost += (num(ln.qty)||1)*num(mm.unitCost);
+      });
+      if(cur===endKey) break;
+      cur = addDaysKey(cur, 1);
+      guard++; 
+      if(guard>400) break;
+    }
+  });
+  return agg;
+}
+
+function top3ByCost(obj){
+  return Object.values(obj).sort((a,b)=>(b.cost||0)-(a.cost||0)).slice(0,3);
+}
+
+function renderHome(){
+  const activeSites = state.sites.filter(s=>!s.hidden);
+  if(activeSites.length===0){
+    document.getElementById("home").innerHTML=`
+      <div class="card"><b>Δεν υπάρχουν ενεργά εργοτάξια.</b><br>
+      Πάτα <b>Εργοτάξια</b> για να προσθέσεις.</div>`;
+    return;
+  }
+
+  let h = `<div class="card">
+    <b>Επιλογή Εργοταξίου</b>
+    <div class="note">Ημερομηνία δήλωσης: <b>${getSelectedKey()}</b></div>
+    <div class="note">PDF: Ημερήσιο / Εβδομαδιαίο / Μηνιαίο.</div>
+  </div>`;
+
+const dateKey = getSelectedKey();
+const weekStart = startOfWeekKey(dateKey);
+const {year, month0} = getMonthCtx();
+const monthStart = keyFromYMD(year, month0+1, 1);
+
+const tDay   = computeTotalsRangeAllSites(dateKey, dateKey);
+const tWeek  = computeTotalsRangeAllSites(weekStart, dateKey);
+const tMonth = computeTotalsRangeAllSites(monthStart, dateKey);
+
+const aggMonth = computeAggForRangeAllSites(monthStart, dateKey);
+const topMach = top3ByCost(aggMonth.machines);
+const topMat  = top3ByCost(aggMonth.materials);
+
+h += `
+  <div class="card">
+    <b>Dashboard</b>
+    <div class="note">Σύνολα για <b>όλα τα ενεργά εργοτάξια</b> (έως ${dateKey}).</div>
+    <table class="compact" style="margin-top:8px;">
+      <tr><th></th><th>Ημέρα</th><th>Εβδομάδα</th><th>Μήνας</th></tr>
+      <tr><td><b>Εργατικά</b></td><td>${tDay.laborTotal.toFixed(2)}€</td><td>${tWeek.laborTotal.toFixed(2)}€</td><td>${tMonth.laborTotal.toFixed(2)}€</td></tr>
+      <tr><td><b>Μηχανήματα</b></td><td>${tDay.machTotal.toFixed(2)}€</td><td>${tWeek.machTotal.toFixed(2)}€</td><td>${tMonth.machTotal.toFixed(2)}€</td></tr>
+      <tr><td><b>Υλικά</b></td><td>${tDay.matTotal.toFixed(2)}€</td><td>${tWeek.matTotal.toFixed(2)}€</td><td>${tMonth.matTotal.toFixed(2)}€</td></tr>
+      <tr><td><b>Εργολαβικά</b></td><td>${tDay.ergTotal.toFixed(2)}€</td><td>${tWeek.ergTotal.toFixed(2)}€</td><td>${tMonth.ergTotal.toFixed(2)}€</td></tr>
+      <tr><td><b>Σύνολο</b></td><td><b>${tDay.grand.toFixed(2)}€</b></td><td><b>${tWeek.grand.toFixed(2)}€</b></td><td><b>${tMonth.grand.toFixed(2)}€</b></td></tr>
+    </table>
+
+    <div class="row" style="margin-top:10px;flex-wrap:wrap;">
+      <span class="pill">Top Μηχανήματα (μήνας)</span>
+      ${topMach.length ? topMach.map(x=>`<span class="pill">${esc(x.name)} • ${x.cost.toFixed(0)}€</span>`).join("") : `<span class="note">-</span>`}
+    </div>
+    <div class="row" style="flex-wrap:wrap;">
+      <span class="pill">Top Υλικά (μήνας)</span>
+      ${topMat.length ? topMat.map(x=>`<span class="pill">${esc(x.name)} • ${x.cost.toFixed(0)}€</span>`).join("") : `<span class="note">-</span>`}
+    </div>
+  </div>
+`;
+  activeSites.forEach(s=>{
+    h += `<div class="itemRow">
+      <div class="title" style="cursor:pointer" onclick="openSite(${s.id})">🏗️ ${esc(s.name)}</div>
+      <div class="itemActions">
+        <button class="soft" onclick="openDecl(${s.id})">ΔΗΛΩΣΗ ΗΜΕΡΑΣ</button>
+        <button class="soft" onclick="openErgMeasurement(${s.id})">ΕΡΓΟΛΑΒΙΚΗ ΕΠΙΜΕΤΡΗΣΗ</button>
+<button class="accent" onclick="openPDFChooser(${s.id})">📄 PDF</button>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById("home").innerHTML=h;
+}
+renderHome();
+
+/* ============ UTIL OPTIONS ============ */
+function optionsFrom(list, emptyText, formatter){
+  if(list.length===0) return `<option value="">(${emptyText})</option>`;
+  return `<option value="">-- Επιλογή --</option>` + list.map(formatter).join("");
+}
+function buildingOptions(siteId){
+  ensureSite(String(siteId));
+  const list=state.siteData[String(siteId)].buildings;
+  if(list.length===0) return `<option value="">(Δεν υπάρχουν κτίρια)</option>`;
+  return `<option value="">-- Επιλογή Κτιρίου --</option>` + list.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
+}
+function workAOptions(){ return optionsFrom(state.worksA.filter(w=>!w.hidden), "Δεν υπάρχουν απολογιστικές εργασίες", w=>`<option value="${w.id}">${esc(w.name)}</option>`); }
+function workEOptions(){
+  const L=state.worksE.filter(w=>!w.hidden);
+  return optionsFrom(L, "Δεν υπάρχουν εργολαβικές εργασίες", w=>{
+    const unitLabel = w.unitType==="m2" ? "€/m²" : (w.unitType==="lm" ? "€/τρέχον" : "Κατ’ αποκοπή");
+    return `<option value="${w.id}">${esc(w.name)} (${num(w.pricePerUnit).toFixed(2)}€ • ${unitLabel})</option>`;
+  });
+}
+function machineOptions(){ return optionsFrom(state.machines.filter(m=>!m.hidden), "Δεν υπάρχουν μηχανήματα", m=>`<option value="${m.id}">${esc(m.name)}</option>`); }
+function materialOptions(){ return optionsFrom(state.materials.filter(m=>!m.hidden), "Δεν υπάρχουν υλικά", m=>`<option value="${m.id}">${esc(m.name)} (${esc(m.unit||"μον.")} • ${num(m.unitCost).toFixed(2)}€/μον.)</option>`); }
+
+function materialOptionsNoCost(){
+  // Χωρίς εμφάνιση τιμών/κόστους (μόνο όνομα + μονάδα)
+  return optionsFrom(state.materials.filter(m=>!m.hidden), "Δεν υπάρχουν υλικά", m=>`<option value="${m.id}">${esc(m.name)} (${esc(m.unit||"μον.")})</option>`);
+}
+function workEOptionsNoCost(){
+  // Χωρίς εμφάνιση τιμών (μόνο όνομα + τύπος μονάδας)
+  const L=state.worksE.filter(w=>!w.hidden);
+  return optionsFrom(L, "Δεν υπάρχουν εργολαβικές εργασίες", w=>{
+    const unitLabel = w.unitType==="m2" ? "m²" : (w.unitType==="lm" ? "τρέχον" : "Κατ’ αποκοπή");
+    return `<option value="${w.id}">${esc(w.name)} (${unitLabel})</option>`;
+  });
+}
+
+
+
+/* ============ BUILDINGS HUB (Profile) ============ */
+function openBuildingsHub(){
+  if(state.sites.length===0){
+    openModal(`<h3>Κτίρια (Προφίλ)</h3><div class="note">Πρώτα πρόσθεσε ένα εργοτάξιο.</div>`);
+    return;
+  }
+  let h = `<h3>Κτίρια (Προφίλ)</h3>
+    <div class="note">Επίλεξε εργοτάξιο για να προσθέσεις/επεξεργαστείς τα κτίρια του.</div>
+    <hr>`;
+  state.sites.forEach(s=>{
+    if(s.hidden) return;
+    h += `<div class="itemRow">
+      <div class="title">🏗️ ${esc(s.name)}</div>
+      <div class="itemActions">
+        <button class="soft" onclick="openBuildings(${s.id})">🏢 Κτίρια</button>
+      </div>
+    </div>`;
+  });
+  openModal(h);
+}
+
+/* ============ SITES + BUILDINGS ============ */
+function openSites(){
+  let h = `<h3>Εργοτάξια</h3>
+    <button class="primary" onclick="openAddSites()">➕ Προσθήκη Εργοταξίων</button>
+    <div class="note">• Απόκρυψη = κρύβει/εμφανίζει. • Οριστική = διαγράφει εργοτάξιο + όλα τα δεδομένα.</div>
+    <hr>`;
+
+  if(state.sites.length===0){ h += `<div class="note">Δεν υπάρχουν εργοτάξια.</div>`; openModal(h); return; }
+
+  state.sites.forEach(s=>{
+    const tClass = s.hidden ? "restore" : "toggle";
+    const tText  = s.hidden ? "👁 Εμφάνιση" : "🗑 Απόκρυψη";
+    h += `<div class="itemRow">
+      <div class="title" style="cursor:pointer" onclick="openSite(${s.id})">🏗️ ${esc(s.name)}</div>
+      <div class="itemActions">
+        <button class="soft" onclick="openBuildings(${s.id})">🏢 Κτίρια</button>
+        <button class="edit" onclick="editSite(${s.id})">✏️</button>
+        <button class="${tClass}" onclick="toggleSite(${s.id})">${tText}</button>
+        <button class="danger" onclick="deleteSite(${s.id})">❌ Οριστική</button>
+      </div>
+    </div>`;
+  });
+  openModal(h);
+}
+function openAddSites(){
+  openModal(`
+    <h3>Μαζική Προσθήκη Εργοταξίων</h3>
+    <div id="addSitesContainer"></div>
+    <button class="soft" onclick="addSiteRow()">➕ Γραμμή</button>
+    <button class="primary" onclick="saveManySites()">Αποθήκευση</button>
+    <button class="soft" onclick="openSites()">Πίσω</button>
+  `);
+  addSiteRow();
+}
+function addSiteRow(){
+  const c=document.getElementById("addSitesContainer");
+  const row=document.createElement("div");
+  row.className="row"; row.style.marginBottom="8px";
+  row.innerHTML=`Όνομα: <input class="wide siteName" placeholder="π.χ. Γλυφάδα - Οικοδομή">
+                 <button class="soft" onclick="this.parentElement.remove()">🧹</button>`;
+  c.appendChild(row);
+}
+function saveManySites(){
+  const names=document.querySelectorAll(".siteName");
+  let added=0;
+  names.forEach((n,i)=>{
+    const name=(n.value||"").trim();
+    if(!name) return;
+    const id=Date.now()+i;
+    state.sites.push({id,name,hidden:false});
+    ensureSite(String(id));
+    added++;
+  });
+  if(added===0){ alert("Δεν προστέθηκε τίποτα."); return; }
+  normalize(); saveAll(); renderHome(); openSites();
+}
+function editSite(id){
+  const s=state.sites.find(x=>x.id===id); if(!s) return;
+  openModal(`
+    <h3>Επεξεργασία Εργοταξίου</h3>
+    <div class="card">
+      Όνομα:<br><input id="siteEditName" class="wide" value="${escAttr(s.name)}"><br>
+      <button class="primary" onclick="saveEditSite(${id})">Αποθήκευση</button>
+      <button class="soft" onclick="openSites()">Πίσω</button>
+    </div>`);
+}
+function saveEditSite(id){
+  const s=state.sites.find(x=>x.id===id); if(!s) return;
+  const name=(document.getElementById("siteEditName").value||"").trim();
+  if(!name){ alert("Βάλε όνομα."); return; }
+  s.name=name;
+  saveAll(); renderHome(); openSites();
+}
+function toggleSite(id){
+  const s=state.sites.find(x=>x.id===id); if(!s) return;
+  s.hidden=!s.hidden;
+  saveAll(); renderHome(); openSites();
+}
+function deleteSite(id){
+  const s=state.sites.find(x=>x.id===id); if(!s) return;
+  if(!confirm(`Οριστική διαγραφή εργοταξίου "${s.name}"? Θα διαγραφούν και όλα τα δεδομένα.`)) return;
+  state.sites=state.sites.filter(x=>x.id!==id);
+  delete state.siteData[String(id)];
+  saveAll(); renderHome(); openSites();
+}
+
+/* Buildings */
+function openBuildings(siteId){
+  const s=state.sites.find(x=>x.id===siteId); if(!s) return;
+  ensureSite(String(siteId));
+  const buildings = state.siteData[String(siteId)].buildings;
+
+  let h = `<h3>Κτίρια - ${esc(s.name)}</h3>
+    <button class="primary" onclick="openAddBuildings(${siteId})">➕ Προσθήκη Κτιρίων</button>
+    <div class="note">Τα κτίρια εμφανίζονται στη Δήλωση Ημέρας.</div>
+    <hr>`;
+
+  if(buildings.length===0){
+    h += `<div class="note">Δεν υπάρχουν κτίρια.</div>
+          <button class="soft" onclick="openSites()">Πίσω</button>`;
+    openModal(h); return;
+  }
+
+  buildings.forEach(b=>{
+    h += `<div class="itemRow">
+      <div class="title">🏢 ${esc(b.name)}</div>
+      <div class="itemActions">
+        <button class="edit" onclick="editBuilding(${siteId}, ${b.id})">✏️</button>
+        <button class="danger" onclick="deleteBuilding(${siteId}, ${b.id})">❌ Διαγραφή</button>
+      </div>
+    </div>`;
+  });
+  h += `<button class="soft" onclick="openSites()">Πίσω</button>`;
+  openModal(h);
+}
+function openAddBuildings(siteId){
+  openModal(`
+    <h3>Μαζική Προσθήκη Κτιρίων</h3>
+    <div id="addBContainer"></div>
+    <button class="soft" onclick="addBuildingRow()">➕ Γραμμή</button>
+    <button class="primary" onclick="saveManyBuildings(${siteId})">Αποθήκευση</button>
+    <button class="soft" onclick="openBuildings(${siteId})">Πίσω</button>
+  `);
+  addBuildingRow();
+}
+function addBuildingRow(){
+  const c=document.getElementById("addBContainer");
+  const row=document.createElement("div");
+  row.className="row"; row.style.marginBottom="8px";
+  row.innerHTML=`Όνομα: <input class="wide bName" placeholder="π.χ. Κτίριο Α / Pilotis / Υπόγειο">
+                 <button class="soft" onclick="this.parentElement.remove()">🧹</button>`;
+  c.appendChild(row);
+}
+function saveManyBuildings(siteId){
+  ensureSite(String(siteId));
+  const names=document.querySelectorAll(".bName");
+  let added=0;
+  names.forEach((n,i)=>{
+    const name=(n.value||"").trim();
+    if(!name) return;
+    state.siteData[String(siteId)].buildings.push({id:Date.now()+i, name});
+    added++;
+  });
+  if(added===0){ alert("Δεν προστέθηκε τίποτα."); return; }
+  saveAll(); openBuildings(siteId);
+}
+function editBuilding(siteId, buildingId){
+  ensureSite(String(siteId));
+  const b=state.siteData[String(siteId)].buildings.find(x=>x.id===buildingId); if(!b) return;
+  openModal(`
+    <h3>Επεξεργασία Κτιρίου</h3>
+    <div class="card">
+      Όνομα:<br><input id="bEditName" class="wide" value="${escAttr(b.name)}"><br>
+      <button class="primary" onclick="saveEditBuilding(${siteId}, ${buildingId})">Αποθήκευση</button>
+      <button class="soft" onclick="openBuildings(${siteId})">Πίσω</button>
+    </div>`);
+}
+function saveEditBuilding(siteId, buildingId){
+  ensureSite(String(siteId));
+  const b=state.siteData[String(siteId)].buildings.find(x=>x.id===buildingId); if(!b) return;
+  const name=(document.getElementById("bEditName").value||"").trim();
+  if(!name){ alert("Βάλε όνομα."); return; }
+  b.name=name;
+  saveAll(); openBuildings(siteId);
+}
+function deleteBuilding(siteId, buildingId){
+  ensureSite(String(siteId));
+  if(!confirm("Διαγραφή κτιρίου;")) return;
+  state.siteData[String(siteId)].buildings = state.siteData[String(siteId)].buildings.filter(x=>x.id!==buildingId);
+  saveAll(); openBuildings(siteId);
+}
+
+/* ============ RATES ============ */
+function openRates(){
+  openModal(`
+    <h3>Κόστη Ημέρας (Απολογιστικά)</h3>
+    <div class="card">
+      <div class="note">Αυτά χρησιμοποιούνται στη Δήλωση Ημέρας για τους απολογιστικούς τεχνίτες/εργάτες.</div>
+      Ημερήσιο κόστος Τεχνίτη (€):<br>
+      <input id="rateTech" class="small" type="number" step="0.01" value="${num(state.rates.technicianDaily)}"><br>
+      Ημερήσιο κόστος Εργάτη (€):<br>
+      <input id="rateWorker" class="small" type="number" step="0.01" value="${num(state.rates.workerDaily)}"><br>
+      <hr>
+      <div class="note"><b>Εργολαβικό όφελος:</b> +${Math.round(PROFIT_RATE*100)}% πάνω στο εργατικό κόστος (Τεχνίτες+Εργάτες) και εμφανίζεται ξεχωριστά.</div>
+      <button class="primary" onclick="saveRates()">Αποθήκευση</button>
+    </div>`);
+}
+function saveRates(){
+  state.rates.technicianDaily=num(document.getElementById("rateTech").value);
+  state.rates.workerDaily=num(document.getElementById("rateWorker").value);
+  saveAll();
+  alert("Αποθηκεύτηκε!");
+  closeModal();
+}
+
+/* ============ MACHINES ============ */
+function openMachines(){
+  let h = `<h3>Μηχανήματα</h3>
+    <button class="primary" onclick="openAddMachines()">➕ Προσθήκη Μηχανημάτων</button>
+    <div class="note">Κάθε μηχάνημα μπορεί να έχει <b>Ημερήσιο</b> και/ή <b>Ωριαίο</b> κόστος. Στη Δήλωση επιλέγεις τρόπο χρέωσης.</div>
+    <hr>`;
+
+  if(state.machines.length===0){ h += `<div class="note">Δεν υπάρχουν μηχανήματα.</div>`; openModal(h); return; }
+
+  state.machines.forEach(m=>{
+    const tClass=m.hidden?"restore":"toggle";
+    const tText=m.hidden?"👁 Εμφάνιση":"🗑 Απόκρυψη";
+    h += `<div class="itemRow">
+      <div class="title">${esc(m.name)}
+        <span class="sub">(Ημερήσιο: ${num(m.dailyCost).toFixed(2)}€ • Ωριαίο: ${num(m.hourlyCost).toFixed(2)}€ • Default: ${m.modeDefault==="hourly"?"Ωριαίο":"Ημερήσιο"})</span>
+      </div>
+      <div class="itemActions">
+        <button class="edit" onclick="editMachine(${m.id})">✏️</button>
+        <button class="${tClass}" onclick="toggleMachine(${m.id})">${tText}</button>
+        <button class="danger" onclick="deleteMachine(${m.id})">❌ Οριστική</button>
+      </div>
+    </div>`;
+  });
+  openModal(h);
+}
+function openAddMachines(){
+  openModal(`
+    <h3>Μαζική Προσθήκη Μηχανημάτων</h3>
+    <div id="addMContainer"></div>
+    <button class="soft" onclick="addMachineRow()">➕ Γραμμή</button>
+    <button class="primary" onclick="saveManyMachines()">Αποθήκευση</button>
+    <button class="soft" onclick="openMachines()">Πίσω</button>
+  `);
+  addMachineRow();
+}
+function addMachineRow(){
+  const c=document.getElementById("addMContainer");
+  const row=document.createElement("div");
+  row.className="card"; row.style.marginTop="8px";
+  row.innerHTML=`
+    Όνομα:<br><input class="wide mName" placeholder="π.χ. Bobcat"><br>
+    Ημερήσιο κόστος (€):<br><input class="small mDaily" type="number" step="0.01" placeholder="π.χ. 120"><br>
+    Ωριαίο κόστος (€):<br><input class="small mHourly" type="number" step="0.01" placeholder="π.χ. 30"><br>
+    Default χρέωση:
+    <select class="mMode"><option value="hourly" selected>Ωριαίο</option><option value="daily">Ημερήσιο</option></select>
+    <button class="soft" onclick="this.parentElement.remove()">🧹</button>`;
+  c.appendChild(row);
+}
+function saveManyMachines(){
+  const names=document.querySelectorAll(".mName");
+  const d=document.querySelectorAll(".mDaily");
+  const h=document.querySelectorAll(".mHourly");
+  const modes=document.querySelectorAll(".mMode");
+  let added=0;
+  names.forEach((n,i)=>{
+    const name=(n.value||"").trim(); if(!name) return;
+    state.machines.push({
+      id:Date.now()+i, name,
+      dailyCost:num(d[i].value), hourlyCost:num(h[i].value),
+      modeDefault:(modes[i].value==="hourly")?"hourly":"daily",
+      hidden:false
+    });
+    added++;
+  });
+  if(added===0){ alert("Δεν προστέθηκε τίποτα."); return; }
+  normalize(); saveAll(); openMachines();
+}
+function editMachine(id){
+  const m=state.machines.find(x=>x.id===id); if(!m) return;
+  openModal(`
+    <h3>Επεξεργασία Μηχανήματος</h3>
+    <div class="card">
+      Όνομα:<br><input id="mEName" class="wide" value="${escAttr(m.name)}"><br>
+      Ημερήσιο κόστος (€):<br><input id="mEDaily" class="small" type="number" step="0.01" value="${num(m.dailyCost)}"><br>
+      Ωριαίο κόστος (€):<br><input id="mEHourly" class="small" type="number" step="0.01" value="${num(m.hourlyCost)}"><br>
+      Default χρέωση:
+      <select id="mEMode"><option value="hourly" ${m.modeDefault==="hourly"?"selected":""}>Ωριαίο</option><option value="daily" ${m.modeDefault==="daily"?"selected":""}>Ημερήσιο</option></select>
+      <br><br>
+      <button class="primary" onclick="saveEditMachine(${id})">Αποθήκευση</button>
+      <button class="soft" onclick="openMachines()">Πίσω</button>
+    </div>`);
+}
+function saveEditMachine(id){
+  const m=state.machines.find(x=>x.id===id); if(!m) return;
+  const name=(document.getElementById("mEName").value||"").trim();
+  if(!name){ alert("Βάλε όνομα."); return; }
+  m.name=name;
+  m.dailyCost=num(document.getElementById("mEDaily").value);
+  m.hourlyCost=num(document.getElementById("mEHourly").value);
+  m.modeDefault=document.getElementById("mEMode").value==="hourly"?"hourly":"daily";
+  normalize(); saveAll(); openMachines();
+}
+function toggleMachine(id){ const m=state.machines.find(x=>x.id===id); if(!m) return; m.hidden=!m.hidden; saveAll(); openMachines(); }
+function deleteMachine(id){ const m=state.machines.find(x=>x.id===id); if(!m) return; if(!confirm(`Οριστική διαγραφή "${m.name}"?`)) return; state.machines=state.machines.filter(x=>x.id!==id); saveAll(); openMachines(); }
+
+/* ============ MATERIALS ============ */
+function openMaterials(){
+  let h = `<h3>Υλικά (Προφίλ)</h3>
+    <button class="primary" onclick="openAddMaterials()">➕ Προσθήκη Υλικών</button>
+    <div class="note">Στη Δήλωση Ημέρας επιλέγεις υλικό, βάζεις ποσότητα και υπολογίζει κόστος.</div>
+    <hr>`;
+
+  if(state.materials.length===0){ h += `<div class="note">Δεν υπάρχουν υλικά.</div>`; openModal(h); return; }
+
+  state.materials.forEach(x=>{
+    const tClass=x.hidden?"restore":"toggle";
+    const tText=x.hidden?"👁 Εμφάνιση":"🗑 Απόκρυψη";
+    h += `<div class="itemRow">
+      <div class="title">${esc(x.name)}
+        <span class="sub">(${esc(x.unit||"μον.")} • ${num(x.unitCost).toFixed(2)}€ / μον. ${x.supplier?("• "+esc(x.supplier)):""})</span>
+      </div>
+      <div class="itemActions">
+        <button class="edit" onclick="editMaterial(${x.id})">✏️</button>
+        <button class="${tClass}" onclick="toggleMaterial(${x.id})">${tText}</button>
+        <button class="danger" onclick="deleteMaterial(${x.id})">❌ Οριστική</button>
+      </div>
+    </div>`;
+  });
+  openModal(h);
+}
+function openAddMaterials(){
+  openModal(`
+    <h3>Μαζική Προσθήκη Υλικών</h3>
+    <div id="addMatContainer"></div>
+    <button class="soft" onclick="addMaterialRow()">➕ Γραμμή</button>
+    <button class="primary" onclick="saveManyMaterials()">Αποθήκευση</button>
+    <button class="soft" onclick="openMaterials()">Πίσω</button>
+  `);
+  addMaterialRow();
+}
+function addMaterialRow(){
+  const c=document.getElementById("addMatContainer");
+  const row=document.createElement("div");
+  row.className="card"; row.style.marginTop="8px";
+  row.innerHTML=`
+    Όνομα:<br><input class="wide matName" placeholder="π.χ. Τσιμέντο 25kg"><br>
+    Μονάδα (π.χ. τεμ, kg, m2):<br><input class="small matUnit" placeholder="π.χ. τεμ"><br>
+    Κόστος/Μονάδα (€):<br><input class="small matCost" type="number" step="0.01" placeholder="π.χ. 6.50"><br>
+    Προμηθευτής (προαιρετικό):<br><input class="wide matSup" placeholder="π.χ. Μάντρα Χ"><br>
+    <button class="soft" onclick="this.parentElement.remove()">🧹</button>`;
+  c.appendChild(row);
+}
+function saveManyMaterials(){
+  const n=document.querySelectorAll(".matName");
+  const u=document.querySelectorAll(".matUnit");
+  const c=document.querySelectorAll(".matCost");
+  const s=document.querySelectorAll(".matSup");
+  let added=0;
+  n.forEach((x,i)=>{
+    const name=(x.value||"").trim(); if(!name) return;
+    state.materials.push({id:Date.now()+i,name,unit:(u[i].value||"μον.").trim(),unitCost:num(c[i].value),supplier:(s[i].value||"").trim(),hidden:false});
+    added++;
+  });
+  if(added===0){ alert("Δεν προστέθηκε τίποτα."); return; }
+  normalize(); saveAll(); openMaterials();
+}
+function editMaterial(id){
+  const x=state.materials.find(m=>m.id===id); if(!x) return;
+  openModal(`
+    <h3>Επεξεργασία Υλικού</h3>
+    <div class="card">
+      Όνομα:<br><input id="matEName" class="wide" value="${escAttr(x.name)}"><br>
+      Μονάδα:<br><input id="matEUnit" class="small" value="${escAttr(x.unit||"μον.")}"><br>
+      Κόστος/Μονάδα (€):<br><input id="matECost" class="small" type="number" step="0.01" value="${num(x.unitCost)}"><br>
+      Προμηθευτής:<br><input id="matESup" class="wide" value="${escAttr(x.supplier||"")}"><br>
+      <button class="primary" onclick="saveEditMaterial(${id})">Αποθήκευση</button>
+      <button class="soft" onclick="openMaterials()">Πίσω</button>
+    </div>`);
+}
+function saveEditMaterial(id){
+  const x=state.materials.find(m=>m.id===id); if(!x) return;
+  const name=(document.getElementById("matEName").value||"").trim();
+  if(!name){ alert("Βάλε όνομα."); return; }
+  x.name=name;
+  x.unit=(document.getElementById("matEUnit").value||"μον.").trim();
+  x.unitCost=num(document.getElementById("matECost").value);
+  x.supplier=(document.getElementById("matESup").value||"").trim();
+  normalize(); saveAll(); openMaterials();
+}
+function toggleMaterial(id){ const x=state.materials.find(m=>m.id===id); if(!x) return; x.hidden=!x.hidden; saveAll(); openMaterials(); }
+function deleteMaterial(id){ const x=state.materials.find(m=>m.id===id); if(!x) return; if(!confirm(`Οριστική διαγραφή "${x.name}"?`)) return; state.materials=state.materials.filter(m=>m.id!==id); saveAll(); openMaterials(); }
+
+/* ============ WORKS ============ */
+function openWorks(kind){
+  const isA = kind==="apol";
+  const list = isA ? state.worksA : state.worksE;
+  const title = isA ? "Απολογιστικές Εργασίες" : "Εργολαβικές Εργασίες";
+
+  let h = `<h3>${title}</h3>
+    <button class="primary" onclick="${isA?'openAddWorksA()':'openAddWorksE()'}">➕ Προσθήκη</button>
+    <div class="note">${isA?'Χρησιμοποιούνται στο μέρος Απολογιστικών.':'Τιμή/μονάδα × ποσότητα (ή κατ’ αποκοπή).'} </div>
+    <hr>`;
+
+  if(list.length===0){ h += `<div class="note">Δεν υπάρχουν εργασίες.</div>`; openModal(h); return; }
+
+  list.forEach(w=>{
+    const tClass=w.hidden?"restore":"toggle";
+    const tText=w.hidden?"👁 Εμφάνιση":"🗑 Απόκρυψη";
+    let sub="";
+    if(!isA){
+      const unitLabel = w.unitType==="m2" ? "€/m²" : (w.unitType==="lm" ? "€/τρέχον" : "Κατ’ αποκοπή");
+      sub = `<span class="sub">(${num(w.pricePerUnit).toFixed(2)}€ • ${unitLabel})</span>`;
+    }
+    h += `<div class="itemRow">
+      <div class="title">${esc(w.name)} ${sub}</div>
+      <div class="itemActions">
+        <button class="edit" onclick="${isA?`editWorkA(${w.id})`:`editWorkE(${w.id})`}">✏️</button>
+        <button class="${tClass}" onclick="${isA?`toggleWorkA(${w.id})`:`toggleWorkE(${w.id})`}">${tText}</button>
+        <button class="danger" onclick="${isA?`deleteWorkA(${w.id})`:`deleteWorkE(${w.id})`}">❌ Οριστική</button>
+      </div>
+    </div>`;
+  });
+  openModal(h);
+}
+
+/* Works A */
+function openAddWorksA(){
+  openModal(`
+    <h3>Προσθήκη Απολογιστικών Εργασιών</h3>
+    <div id="addWA"></div>
+    <button class="soft" onclick="addWorkRowA()">➕ Γραμμή</button>
+    <button class="primary" onclick="saveManyWorksA()">Αποθήκευση</button>
+    <button class="soft" onclick="openWorks('apol')">Πίσω</button>
+  `);
+  addWorkRowA();
+}
+function addWorkRowA(){
+  const c=document.getElementById("addWA");
+  const row=document.createElement("div");
+  row.className="row"; row.style.marginBottom="8px";
+  row.innerHTML=`Όνομα: <input class="wide wAName" placeholder="π.χ. Σοβάς">
+                 <button class="soft" onclick="this.parentElement.remove()">🧹</button>`;
+  c.appendChild(row);
+}
+function saveManyWorksA(){
+  const names=document.querySelectorAll(".wAName");
+  let added=0;
+  names.forEach((n,i)=>{
+    const name=(n.value||"").trim(); if(!name) return;
+    state.worksA.push({id:Date.now()+i,name,hidden:false});
+    added++;
+  });
+  if(added===0){ alert("Δεν προστέθηκε τίποτα."); return; }
+  saveAll(); openWorks('apol');
+}
+function editWorkA(id){
+  const w=state.worksA.find(x=>x.id===id); if(!w) return;
+  openModal(`
+    <h3>Επεξεργασία Απολογιστικής Εργασίας</h3>
+    <div class="card">
+      Όνομα:<br><input id="wAEdit" class="wide" value="${escAttr(w.name)}"><br>
+      <button class="primary" onclick="saveEditWorkA(${id})">Αποθήκευση</button>
+      <button class="soft" onclick="openWorks('apol')">Πίσω</button>
+    </div>`);
+}
+function saveEditWorkA(id){
+  const w=state.worksA.find(x=>x.id===id); if(!w) return;
+  const name=(document.getElementById("wAEdit").value||"").trim();
+  if(!name){ alert("Βάλε όνομα."); return; }
+  w.name=name; saveAll(); openWorks('apol');
+}
+function toggleWorkA(id){ const w=state.worksA.find(x=>x.id===id); if(!w) return; w.hidden=!w.hidden; saveAll(); openWorks('apol'); }
+function deleteWorkA(id){ const w=state.worksA.find(x=>x.id===id); if(!w) return; if(!confirm(`Οριστική διαγραφή "${w.name}"?`)) return; state.worksA=state.worksA.filter(x=>x.id!==id); saveAll(); openWorks('apol'); }
+
+/* Works E */
+function openAddWorksE(){
+  openModal(`
+    <h3>Προσθήκη Εργολαβικών Εργασιών</h3>
+    <div id="addWE"></div>
+    <button class="soft" onclick="addWorkRowE()">➕ Γραμμή</button>
+    <button class="primary" onclick="saveManyWorksE()">Αποθήκευση</button>
+    <button class="soft" onclick="openWorks('erg')">Πίσω</button>
+    <div class="note">Για κατ’ αποκοπή: στη Δήλωση βάλε ποσότητα = 1.</div>
+  `);
+  addWorkRowE();
+}
+function addWorkRowE(){
+  const c=document.getElementById("addWE");
+  const row=document.createElement("div");
+  row.className="card"; row.style.marginTop="8px";
+  row.innerHTML=`
+    Όνομα:<br><input class="wide wEName" placeholder="π.χ. Θερμομόνωση"><br>
+    Τύπος χρέωσης:
+    <select class="wEType">
+      <option value="m2">€/m²</option>
+      <option value="lm">€/τρέχον</option>
+      <option value="apokopi">Κατ’ αποκοπή</option>
+    </select><br>
+    Τιμή/μονάδα (€):<br><input class="small wEPrice" type="number" step="0.01" placeholder="π.χ. 18"><br>
+    <button class="soft" onclick="this.parentElement.remove()">🧹</button>`;
+  c.appendChild(row);
+}
+function saveManyWorksE(){
+  const names=document.querySelectorAll(".wEName");
+  const types=document.querySelectorAll(".wEType");
+  const prices=document.querySelectorAll(".wEPrice");
+  let added=0;
+  names.forEach((n,i)=>{
+    const name=(n.value||"").trim(); if(!name) return;
+    state.worksE.push({id:Date.now()+i,name,unitType:types[i].value,pricePerUnit:num(prices[i].value),hidden:false});
+    added++;
+  });
+  if(added===0){ alert("Δεν προστέθηκε τίποτα."); return; }
+  normalize(); saveAll(); openWorks('erg');
+}
+function editWorkE(id){
+  const w=state.worksE.find(x=>x.id===id); if(!w) return;
+  openModal(`
+    <h3>Επεξεργασία Εργολαβικής Εργασίας</h3>
+    <div class="card">
+      Όνομα:<br><input id="wEEditName" class="wide" value="${escAttr(w.name)}"><br>
+      Τύπος χρέωσης:
+      <select id="wEEditType">
+        <option value="m2" ${w.unitType==="m2"?"selected":""}>€/m²</option>
+        <option value="lm" ${w.unitType==="lm"?"selected":""}>€/τρέχον</option>
+        <option value="apokopi" ${w.unitType==="apokopi"?"selected":""}>Κατ’ αποκοπή</option>
+      </select><br>
+      Τιμή/μονάδα (€):<br><input id="wEEditPrice" class="small" type="number" step="0.01" value="${num(w.pricePerUnit)}"><br>
+      <button class="primary" onclick="saveEditWorkE(${id})">Αποθήκευση</button>
+      <button class="soft" onclick="openWorks('erg')">Πίσω</button>
+    </div>`);
+}
+function saveEditWorkE(id){
+  const w=state.worksE.find(x=>x.id===id); if(!w) return;
+  const name=(document.getElementById("wEEditName").value||"").trim();
+  if(!name){ alert("Βάλε όνομα."); return; }
+  w.name=name;
+  w.unitType=document.getElementById("wEEditType").value;
+  w.pricePerUnit=num(document.getElementById("wEEditPrice").value);
+  normalize(); saveAll(); openWorks('erg');
+}
+function toggleWorkE(id){ const w=state.worksE.find(x=>x.id===id); if(!w) return; w.hidden=!w.hidden; saveAll(); openWorks('erg'); }
+function deleteWorkE(id){ const w=state.worksE.find(x=>x.id===id); if(!w) return; if(!confirm(`Οριστική διαγραφή "${w.name}"?`)) return; state.worksE=state.worksE.filter(x=>x.id!==id); saveAll(); openWorks('erg'); }
+
+/* ============ DECLARATION MODEL ============ */
+function getDecl(siteId, dateKey){
+  ensureSite(String(siteId));
+  const decls=state.siteData[String(siteId)].declarations;
+  if(!decls[dateKey]){
+    decls[dateKey]={
+      dateKey,
+      apolTechnicians:0,
+      apolWorkers:0,
+      machinesUsed:[],   // {machineId, mode:'daily'|'hourly', hours}
+      materialsUsed:[],  // {materialId, qty}
+      apolWorks:[],      // {buildingId, workId, note} (πληροφοριακό)
+      ergWorks:[],       // {buildingId, workId, qty, unitPriceOverride}
+      notes:"",
+      apolWorksComment:"",
+      ergWorksComment:"",
+
+      sitePeople:0
+    };
+  }
+  return decls[dateKey];
+}
+function openSite(siteId){
+  const s=state.sites.find(x=>x.id===siteId); if(!s) return;
+  openModal(`
+    <h3>🏗️ ${esc(s.name)}</h3>
+    <div class="card">
+      <div class="row">
+        <button class="primary" onclick="openDecl(${siteId})">ΔΗΛΩΣΗ ΗΜΕΡΑΣ</button>
+        <button class="soft" onclick="openErgMeasurement(${siteId})">ΔΗΛΩΣΗ ΕΡΓΟΛΑΒΙΚΗΣ ΕΠΙΜΕΤΡΗΣΗΣ</button>
+<button class="soft" onclick="openBuildings(${siteId})">🏢 Κτίρια</button>
+        <button class="accent" onclick="openPDFChooser(${siteId})">📄 PDF</button>
+</div>
+      <div class="note">Ημερομηνία: <b>${getSelectedKey()}</b></div>
+    </div>`);
+}
+
+/* ============ DECLARATION UI ============ */
+/* ============ ΕΡΓΟΛΑΒΙΚΗ ΕΠΙΜΕΤΡΗΣΗ (ΗΜΕΡΑΣ) ============ */
+function openErgMeasurement(siteId){
+  const s=state.sites.find(x=>x.id===siteId); if(!s) return;
+  const dateKey=getSelectedKey();
+  const decl=getDecl(siteId, dateKey);
+  decl.ergWorks = Array.isArray(decl.ergWorks) ? decl.ergWorks : [];
+
+  openModal(`
+    <h3>ΔΗΛΩΣΗ ΕΡΓΟΛΑΒΙΚΗΣ ΕΠΙΜΕΤΡΗΣΗΣ</h3>
+    <div class="note"><b>Εργοτάξιο:</b> ${esc(s.name)} • <b>Ημερομηνία:</b> ${dateKey}</div>
+
+    <div class="card">
+      <div class="note">Επέλεξε <b>Κτίριο</b>, <b>Εργασία</b> και βάλε <b>Ποσότητα</b>. Για κατ’ αποκοπή: ποσότητα = 1.</div>
+      <div id="ergMeasLines"></div>
+      <button class="soft" onclick="addErgMeasLine(${siteId})">+ Γραμμή</button>
+    </div>
+
+    <div class="card">
+      <div id="ergMeasSummary" class="totBox"></div>
+    </div>
+
+    <div class="row">
+      <button class="primary" onclick="saveErgMeas(${siteId})">Αποθήκευση</button>
+      <button class="accent" onclick="askErgMeasPDF(${siteId})">📄 PDF</button>
+      <button class="soft" onclick="openSite(${siteId})">Πίσω</button>
+    </div>
+  `);
+
+  renderErgMeasLines(siteId, decl);
+  updateErgMeasSummary(siteId, decl);
+}
+
+function addErgMeasLine(siteId){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.ergWorks = Array.isArray(decl.ergWorks) ? decl.ergWorks : [];
+  decl.ergWorks.push({buildingId:null, workId:null, qty:0, unitPriceOverride:null});
+  saveAll();
+  renderErgMeasLines(siteId, decl);
+  updateErgMeasSummary(siteId, decl);
+}
+
+function removeErgMeasLine(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.ergWorks.splice(idx,1);
+  saveAll();
+  renderErgMeasLines(siteId, decl);
+  updateErgMeasSummary(siteId, decl);
+}
+
+function renderErgMeasLines(siteId, decl){
+  const c=document.getElementById("ergMeasLines");
+  if(!c) return;
+  const bOpts=buildingOptions(siteId);
+  const wOpts=workEOptions(); // δείχνει και τιμή (ok)
+  c.innerHTML="";
+
+  if(decl.ergWorks.length===0){
+    c.innerHTML = `<div class="note">Δεν υπάρχουν γραμμές.</div>`;
+    return;
+  }
+
+  decl.ergWorks.forEach((ln, idx)=>{
+    const row=document.createElement("div");
+    row.className="row";
+    row.style.margin="6px 0";
+    row.innerHTML=`
+      <select class="wide ergB" data-idx="${idx}">${bOpts}</select>
+      <select class="wide ergW" data-idx="${idx}">${wOpts}</select>
+      <span class="note">Ποσότητα:</span>
+      <input class="small ergQ" data-idx="${idx}" type="number" step="0.01" value="${num(ln.qty)||""}" placeholder="π.χ. 12">
+      <span class="note">Τιμή override (προαιρετικό):</span>
+      <input class="small ergP" data-idx="${idx}" type="number" step="0.01" value="${ln.unitPriceOverride!=null?num(ln.unitPriceOverride):""}" placeholder="π.χ. 18">
+      <button class="soft" onclick="removeErgMeasLine(${siteId}, ${idx})">🧹</button>
+    `;
+    c.appendChild(row);
+
+    const b=row.querySelector(".ergB"); b.value = ln.buildingId ? String(ln.buildingId) : "";
+    const w=row.querySelector(".ergW"); w.value = ln.workId ? String(ln.workId) : "";
+
+    b.addEventListener("change", ()=>updateErgMeasLine(siteId, idx));
+    w.addEventListener("change", ()=>updateErgMeasLine(siteId, idx));
+    row.querySelector(".ergQ").addEventListener("input", ()=>updateErgMeasLine(siteId, idx));
+    row.querySelector(".ergP").addEventListener("input", ()=>updateErgMeasLine(siteId, idx));
+  });
+}
+
+function updateErgMeasLine(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  const bSel=document.querySelector(`.ergB[data-idx="${idx}"]`);
+  const wSel=document.querySelector(`.ergW[data-idx="${idx}"]`);
+  const qIn=document.querySelector(`.ergQ[data-idx="${idx}"]`);
+  const pIn=document.querySelector(`.ergP[data-idx="${idx}"]`);
+
+  const bid=parseInt(bSel.value,10);
+  const wid=parseInt(wSel.value,10);
+  decl.ergWorks[idx].buildingId = Number.isFinite(bid)?bid:null;
+  decl.ergWorks[idx].workId = Number.isFinite(wid)?wid:null;
+  decl.ergWorks[idx].qty = num(qIn.value);
+  const pRaw=(pIn.value||"").trim();
+  decl.ergWorks[idx].unitPriceOverride = pRaw==="" ? null : num(pRaw);
+
+  saveAll();
+  updateErgMeasSummary(siteId, decl);
+  updateLiveSummary(siteId);
+}
+
+function ergMeasLineCost(ln){
+  const w = state.worksE.find(x=>x.id===ln.workId);
+  if(!w) return 0;
+  const unitPrice = (ln.unitPriceOverride!=null) ? num(ln.unitPriceOverride) : num(w.pricePerUnit);
+  const qty = num(ln.qty);
+  return unitPrice * qty;
+}
+
+function updateErgMeasSummary(siteId, decl){
+  const box=document.getElementById("ergMeasSummary");
+  if(!box) return;
+  const total = (decl.ergWorks||[]).reduce((a,ln)=>a+ergMeasLineCost(ln),0);
+  box.innerHTML = `<div><b>Σύνολο Εργολαβικών:</b> ${total.toFixed(2)}€</div>`;
+}
+
+function saveErgMeas(siteId){
+  // τα δεδομένα έχουν ήδη σωθεί live
+  alert("Αποθηκεύτηκε!");
+}
+
+function askErgMeasPDF(siteId){
+  const withCosts = confirm("Θέλεις PDF ΜΕ κόστη;\nOK = ΜΕ κόστη, Cancel = ΧΩΡΙΣ κόστη");
+  printErgMeasPDF(siteId, withCosts);
+}
+
+function printErgMeasPDF(siteId, withCosts){
+  const s=state.sites.find(x=>x.id===siteId) || {name:"Εργοτάξιο"};
+  const dateKey=getSelectedKey();
+  const decl=getDecl(siteId, dateKey);
+
+  const buildings = (state.siteData[String(siteId)]?.buildings||[]);
+  const bName = (bid)=>{ const b=buildings.find(x=>x.id===bid); return b?b.name:"-"; };
+
+  const rows = (decl.ergWorks||[]).map(ln=>{
+    const w=state.worksE.find(x=>x.id===ln.workId);
+    if(!w) return "";
+    const unitLabel = w.unitType==="m2" ? "m²" : (w.unitType==="lm" ? "τρέχον" : "κατ’ αποκοπή");
+    const unitPrice = (ln.unitPriceOverride!=null) ? num(ln.unitPriceOverride) : num(w.pricePerUnit);
+    const cost = unitPrice * num(ln.qty);
+    return `<tr>
+      <td style="text-align:left;">${esc(bName(ln.buildingId))}</td>
+      <td style="text-align:left;">${esc(w.name)} (${esc(unitLabel)})</td>
+      <td>${num(ln.qty).toFixed(2)}</td>
+      <td>${withCosts ? unitPrice.toFixed(2) + "€" : "-"}</td>
+      <td>${withCosts ? cost.toFixed(2) + "€" : "-"}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="5" style="color:#6b7785;">-</td></tr>`;
+
+  const total = (decl.ergWorks||[]).reduce((a,ln)=>a+ergMeasLineCost(ln),0);
+
+  openModal(`
+    <div id="printArea" class="printPage">
+      <div class="printContent">
+        <div class="printHeader">
+          <img src="logo.png" alt="Logo">
+          <div>
+            <div class="printTitle">ΔΗΛΩΣΗ ΕΡΓΟΛΑΒΙΚΗΣ ΕΠΙΜΕΤΡΗΣΗΣ (${withCosts?'ΜΕ ΚΟΣΤΗ':'ΧΩΡΙΣ ΚΟΣΤΗ'})</div>
+            <div class="printMeta">
+              <div><b>Εργοτάξιο:</b> ${esc(s.name)}</div>
+              <div><b>Ημερομηνία:</b> ${dateKey}</div>
+            </div>
+          </div>
+          <div class="noPrint">
+            <button class="accent" onclick="printWithAssets()">🖨 Εκτύπωση</button>
+          </div>
+        </div>
+
+        <table class="compact">
+          <tr>
+            <th style="text-align:left;">Κτίριο</th>
+            <th style="text-align:left;">Εργασία</th>
+            <th>Ποσότητα</th>
+            <th>Τιμή/μονάδα</th>
+            <th>Κόστος</th>
+          </tr>
+          ${rows}
+          <tr>
+            <td colspan="4" style="text-align:right;"><b>Σύνολο</b></td>
+            <td><b>${withCosts ? total.toFixed(2)+'€' : '-'}</b></td>
+          </tr>
+        </table>
+
+        <div class="signatureRow" style="margin-top:46px;">
+          <div class="signatureBox">
+            Ο Υπεύθυνος Εργασιών<br><br><br>_____________________
+          </div>
+          <div class="signatureBox">
+            Ο Υπεύθυνος Εταιρείας<br>
+            Budos Alban<br><br>_____________________
+          </div>
+        </div>
+      </div>
+    </div>
+  `);
+
+  printWithAssets();
+}
+
+function openDecl(siteId){
+  const s=state.sites.find(x=>x.id===siteId); if(!s) return;
+  const dateKey=getSelectedKey();
+  const decl=getDecl(siteId, dateKey);
+
+  openModal(`
+    <h3>ΔΗΛΩΣΗ ΗΜΕΡΑΣ</h3>
+    <div class="note"><b>Εργοτάξιο:</b> ${esc(s.name)} • <b>Ημερομηνία:</b> ${dateKey}</div>
+
+    <div class="card">
+      <b>ΜΕΡΟΣ Α — ΑΠΟΛΟΓΙΣΤΙΚΑ</b>
+      <div class="row">
+        <label>Σύνολο ατόμων στο εργοτάξιο (ημέρας):
+          <input id="sitePeople" class="small" type="number" step="1" value="${num(decl.sitePeople)}">
+        </label>
+      </div>
+      <div id="liveSummary" class="totBox"></div>
+      <div class="note">Εργολαβικό όφελος: <b>+${Math.round(PROFIT_RATE*100)}%</b> πάνω στο εργατικό κόστος (Τεχνίτες+Εργάτες) και εμφανίζεται ξεχωριστά.</div>
+
+      <div class="row">
+        <label>Απολογιστικοί Τεχνίτες:
+          <input id="apolTech" class="small" type="number" step="1" value="${num(decl.apolTechnicians)}">
+        </label>
+        <label>Απολογιστικοί Εργάτες:
+          <input id="apolWork" class="small" type="number" step="1" value="${num(decl.apolWorkers)}">
+        </label>
+        <span class="pill">Κόστος/ημέρα Τεχνίτη: ${num(state.rates.technicianDaily).toFixed(2)}€</span>
+        <span class="pill">Κόστος/ημέρα Εργάτη: ${num(state.rates.workerDaily).toFixed(2)}€</span>
+      </div>
+
+      <div class="sectionTitle">Μηχανήματα</div>
+      <div id="machLines"></div>
+      <button class="soft" onclick="addMachLine(${siteId})">➕ Μηχάνημα</button>
+
+      <div class="sectionTitle" style="margin-top:10px;">Υλικά</div>
+      <div id="matLines"></div>
+      
+
+      <div class="sectionTitle" style="margin-top:10px;">Απολογιστικές Εργασίες (σχόλιο)</div>
+<textarea id="apolWorksComment" class="wide" rows="3" placeholder="Γράψε τι απολογιστικές εργασίες έγιναν...">${esc(decl.apolWorksComment||"")}</textarea>
+    </div>
+
+    <div class="card">
+      <b>ΜΕΡΟΣ Β — ΕΡΓΟΛΑΒΙΚΑ</b>
+      <div class="note">Τιμή/μονάδα × ποσότητα. Για κατ’ αποκοπή: ποσότητα = 1.</div>
+      <div class="sectionTitle">Εργολαβικές Εργασίες (σχόλιο)</div>
+<textarea id="ergWorksComment" class="wide" rows="3" placeholder="Γράψε τι εργολαβικές εργασίες έγιναν...">${esc(decl.ergWorksComment||"")}</textarea>
+    </div>
+
+    <div class="card">
+      <b>Σημειώσεις</b><br>
+      <textarea id="declNotes" class="wide" rows="3" placeholder="π.χ. τι εργασίες έγιναν...">${esc(decl.notes||"")}</textarea>
+    </div>
+
+    <div class="row">
+      <button class="primary" onclick="saveDecl(${siteId})">Αποθήκευση</button>
+      <button class="accent" onclick="openPDFChooser(${siteId})">📄 PDF</button>
+<button class="soft" onclick="openSite(${siteId})">Πίσω</button>
+    </div>
+
+    <div class="note">Tip: Αν δεν βλέπεις επιλογές, πρόσθεσε πρώτα Κτίρια/Υλικά/Εργασίες από τα προφίλ.</div>
+  `);
+
+  renderMachLines(siteId, decl);
+  renderMatLines(siteId, decl);
+document.getElementById("apolTech").addEventListener("input", ()=>saveDeclQuick(siteId));
+  document.getElementById("apolWork").addEventListener("input", ()=>saveDeclQuick(siteId));
+  document.getElementById("sitePeople").addEventListener("input", ()=>saveDeclQuick(siteId));
+  updateLiveSummary(siteId);
+}
+
+function updateLiveSummary(siteId){
+  const dateKey=getSelectedKey();
+  const t=computeTotals(siteId, dateKey);
+  const box=document.getElementById("liveSummary");
+  if(!box) return;
+  box.innerHTML=`
+    <div><b>Εργατικά (Τεχνίτες+Εργάτες):</b> ${t.laborTotal.toFixed(2)}€</div>
+    <div><b>Εργολαβικό Όφελος (+${Math.round(PROFIT_RATE*100)}%):</b> ${t.profit.toFixed(2)}€</div>
+    <div><b>Μηχανήματα:</b> ${t.machTotal.toFixed(2)}€</div>
+    <div><b>Υλικά:</b> ${t.matTotal.toFixed(2)}€</div>
+    <div><b>Σύνολο Απολογιστικών:</b> ${t.apolTotal.toFixed(2)}€</div>
+    <div><b>Σύνολο Εργολαβικών:</b> ${t.ergTotal.toFixed(2)}€</div>
+    <div><b>Γενικό Σύνολο:</b> ${t.grand.toFixed(2)}€</div>
+  `;
+}
+
+function saveDeclQuick(siteId){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.apolTechnicians=num(document.getElementById("apolTech").value);
+  decl.apolWorkers=num(document.getElementById("apolWork").value);
+  const sp=document.getElementById("sitePeople");
+  if(sp) decl.sitePeople = num(sp.value);
+  decl.notes=(document.getElementById('declNotes').value||'').trim();
+  const aw=document.getElementById('apolWorksComment'); if(aw) decl.apolWorksComment=(aw.value||'').trim();
+  const ew=document.getElementById('ergWorksComment'); if(ew) decl.ergWorksComment=(ew.value||'').trim();
+  saveAll();
+  updateLiveSummary(siteId);
+}
+
+/* ============ DECLARATION (NO COSTS) ============ */
+function openDeclNoCosts(siteId){
+  const s=state.sites.find(x=>x.id===siteId); if(!s) return;
+  const dateKey=getSelectedKey();
+  const decl=getDecl(siteId, dateKey);
+
+  openModal(`
+    <h3>ΔΗΛΩΣΗ ΗΜΕΡΑΣ (ΧΩΡΙΣ ΚΟΣΤΗ)</h3>
+    <div class="note"><b>Εργοτάξιο:</b> ${esc(s.name)} • <b>Ημερομηνία:</b> ${dateKey}</div>
+
+    <div class="card">
+      <b>ΣΤΟΙΧΕΙΑ ΗΜΕΡΑΣ</b>
+      <div class="row">
+        <label>Σύνολο ατόμων στο εργοτάξιο (ημέρας):
+          <input id="sitePeople_nc" class="small" type="number" step="1" value="${num(decl.sitePeople)}">
+        </label>
+        <label>Απολογιστικοί Τεχνίτες:
+          <input id="apolTech_nc" class="small" type="number" step="1" value="${num(decl.apolTechnicians)}">
+        </label>
+        <label>Απολογιστικοί Εργάτες:
+          <input id="apolWork_nc" class="small" type="number" step="1" value="${num(decl.apolWorkers)}">
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <b>Μηχανήματα</b>
+      <div id="machLines_nc"></div>
+      <button class="soft" onclick="addMachLineNC(${siteId})">➕ Μηχάνημα</button>
+    </div>
+
+    <div class="card">
+      <b>Υλικά</b>
+      <div id="matLines_nc"></div>
+      <button class="soft" onclick="addMatLineNC(${siteId})">➕ Υλικό</button>
+    </div>
+
+    <div class="card">
+      <b>Απολογιστικές Εργασίες (πληροφοριακό)</b>
+      <div id="apolWorkLines"></div>
+      <button class="soft" onclick="addApolWorkLine(${siteId})">+ Εργασία</button>
+    </div>
+
+    <div class="card">
+      <b>Εργολαβικές Εργασίες (χωρίς τιμές)</b>
+      <div id="ergWorkLines_nc"></div>
+      <button class="soft" onclick="addErgWorkLineNC(${siteId})">+ Εργασία</button>
+    </div>
+
+    <div class="card">
+      <b>Σημειώσεις</b><br>
+      <textarea id="declNotes_nc" class="wide" rows="3" placeholder="π.χ. τι εργασίες έγιναν...">${esc(decl.notes||"")}</textarea>
+    </div>
+
+    <div class="row">
+      <button class="primary" onclick="saveDeclNoCosts(${siteId})">Αποθήκευση</button>
+      <button class="accent" onclick="openPDFChooser(${siteId})">📄 PDF</button>
+<button class="soft" onclick="openSite(${siteId})">Πίσω</button>
+    </div>
+  `);
+
+  renderMachLinesNC(siteId, decl);
+  renderMatLinesNC(siteId, decl);
+  renderApolWorkLines(siteId, decl); // ίδιο component (πληροφοριακό)
+  renderErgWorkLinesNC(siteId, decl);
+
+  document.getElementById("sitePeople_nc").addEventListener("input", ()=>saveDeclNoCostsQuick(siteId));
+  document.getElementById("apolTech_nc").addEventListener("input", ()=>saveDeclNoCostsQuick(siteId));
+  document.getElementById("apolWork_nc").addEventListener("input", ()=>saveDeclNoCostsQuick(siteId));
+  document.getElementById("declNotes_nc").addEventListener("input", ()=>saveDeclNoCostsQuick(siteId));
+}
+
+function saveDeclNoCostsQuick(siteId){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.sitePeople = num(document.getElementById("sitePeople_nc").value);
+  decl.apolTechnicians = num(document.getElementById("apolTech_nc").value);
+  decl.apolWorkers = num(document.getElementById("apolWork_nc").value);
+  decl.notes = (document.getElementById("declNotes_nc").value||"").trim();
+  saveAll();
+}
+function saveDeclNoCosts(siteId){
+  saveDeclNoCostsQuick(siteId);
+  alert("Αποθηκεύτηκε!");
+}
+
+/* --- Machines (no cost display) --- */
+function renderMachLinesNC(siteId, decl){
+  const container=document.getElementById("machLines_nc");
+  if(!container) return;
+  const opts=machineOptions();
+  container.innerHTML="";
+
+  decl.machinesUsed = Array.isArray(decl.machinesUsed)?decl.machinesUsed:[];
+  if(decl.machinesUsed.length===0){
+    container.innerHTML=`<div class="note">Δεν υπάρχουν μηχανήματα.</div>`;
+    return;
+  }
+
+  decl.machinesUsed.forEach((ln, idx)=>{
+    const row=document.createElement("div");
+    row.className="row"; row.style.margin="6px 0";
+    row.innerHTML=`
+      <select class="wide machSel_nc" data-idx="${idx}">${opts}</select>
+      <select class="machMode_nc" data-idx="${idx}">
+        <option value="daily" ${(ln.mode!=="hourly")?"selected":""}>Ημερήσιο</option>
+        <option value="hourly" ${(ln.mode==="hourly")?"selected":""}>Ωριαίο</option>
+      </select>
+      <span class="note">Ώρες (αν Ωριαίο):</span>
+      <input class="small machHours_nc" data-idx="${idx}" type="number" step="0.5" value="${num(ln.hours)||""}" placeholder="π.χ. 4">
+      <button class="soft" onclick="removeMachLineNC(${siteId}, ${idx})">🧹</button>
+    `;
+    container.appendChild(row);
+
+    const sel=row.querySelector(".machSel_nc");
+    sel.value = ln.machineId ? String(ln.machineId) : "";
+    sel.addEventListener("change", ()=>updateMachLineNC(siteId, idx));
+    row.querySelector(".machMode_nc").addEventListener("change", ()=>updateMachLineNC(siteId, idx));
+    row.querySelector(".machHours_nc").addEventListener("input", ()=>updateMachLineNC(siteId, idx));
+  });
+}
+function addMachLineNC(siteId){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.machinesUsed.push({machineId:null, mode:"hourly", hours:0});
+  saveAll();
+  renderMachLinesNC(siteId, decl);
+}
+function removeMachLineNC(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.machinesUsed.splice(idx,1);
+  saveAll();
+  renderMachLinesNC(siteId, decl);
+}
+function updateMachLineNC(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  const sel=document.querySelector(`.machSel_nc[data-idx="${idx}"]`);
+  const modeSel=document.querySelector(`.machMode_nc[data-idx="${idx}"]`);
+  const hoursIn=document.querySelector(`.machHours_nc[data-idx="${idx}"]`);
+
+  const machineId=parseInt(sel.value,10);
+  decl.machinesUsed[idx].machineId = Number.isFinite(machineId)?machineId:null;
+  decl.machinesUsed[idx].mode = (modeSel.value==="hourly")?"hourly":"daily";
+  decl.machinesUsed[idx].hours = num(hoursIn.value);
+  saveAll();
+}
+
+/* --- Materials (no cost display) --- */
+function renderMatLinesNC(siteId, decl){
+  const container=document.getElementById("matLines_nc");
+  if(!container) return;
+  const opts=materialOptionsNoCost();
+  container.innerHTML="";
+
+  decl.materialsUsed = Array.isArray(decl.materialsUsed)?decl.materialsUsed:[];
+  if(decl.materialsUsed.length===0){
+    container.innerHTML=`<div class="note">Δεν υπάρχουν υλικά.</div>`;
+    return;
+  }
+
+  decl.materialsUsed.forEach((ln, idx)=>{
+    const row=document.createElement("div");
+    row.className="row"; row.style.margin="6px 0";
+    row.innerHTML=`
+      <select class="wide matSel_nc" data-idx="${idx}">${opts}</select>
+      <span class="note">Ποσότητα:</span>
+      <input class="small matQty_nc" data-idx="${idx}" type="number" step="0.01" value="${num(ln.qty)||""}" placeholder="π.χ. 10">
+      <button class="soft" onclick="removeMatLineNC(${siteId}, ${idx})">🧹</button>
+    `;
+    container.appendChild(row);
+
+    const sel=row.querySelector(".matSel_nc");
+    sel.value = ln.materialId ? String(ln.materialId) : "";
+    sel.addEventListener("change", ()=>updateMatLineNC(siteId, idx));
+    row.querySelector(".matQty_nc").addEventListener("input", ()=>updateMatLineNC(siteId, idx));
+  });
+}
+function addMatLineNC(siteId){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.materialsUsed.push({materialId:null, qty:0});
+  saveAll();
+  renderMatLinesNC(siteId, decl);
+}
+function removeMatLineNC(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.materialsUsed.splice(idx,1);
+  saveAll();
+  renderMatLinesNC(siteId, decl);
+}
+function updateMatLineNC(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  const sel=document.querySelector(`.matSel_nc[data-idx="${idx}"]`);
+  const qtyIn=document.querySelector(`.matQty_nc[data-idx="${idx}"]`);
+
+  const materialId=parseInt(sel.value,10);
+  decl.materialsUsed[idx].materialId = Number.isFinite(materialId)?materialId:null;
+  decl.materialsUsed[idx].qty = num(qtyIn.value);
+  saveAll();
+}
+
+/* --- Erg works (no price/cost) --- */
+function renderErgWorkLinesNC(siteId, decl){
+  const container=document.getElementById("ergWorkLines_nc");
+  if(!container) return;
+  const bOpts=buildingOptions(siteId);
+  const wOpts=workEOptionsNoCost();
+  container.innerHTML="";
+
+  decl.ergWorks = Array.isArray(decl.ergWorks)?decl.ergWorks:[];
+  // Ξεκινάμε πάντα με 1 γραμμή
+  if(decl.ergWorks.length===0){
+    decl.ergWorks.push({buildingId:null, workId:null, qty:0, unitPriceOverride:null});
+    saveAll();
+  }
+
+  decl.ergWorks.forEach((ln, idx)=>{
+    const row=document.createElement("div");
+    row.className="row"; row.style.margin="6px 0";
+    row.innerHTML=`
+      <select class="erB_nc" data-idx="${idx}">${bOpts}</select>
+      <select class="erW_nc" data-idx="${idx}">${wOpts}</select>
+      <span class="note">Ποσότητα:</span>
+      <input class="small erQty_nc" data-idx="${idx}" type="number" step="0.01" value="${num(ln.qty)||""}" placeholder="π.χ. 50">
+      <button class="soft" onclick="removeErgWorkLineNC(${siteId}, ${idx})">🧹</button>
+    `;
+    container.appendChild(row);
+
+    row.querySelector(".erB_nc").value = ln.buildingId ? String(ln.buildingId) : "";
+    row.querySelector(".erW_nc").value = ln.workId ? String(ln.workId) : "";
+
+    row.querySelector(".erB_nc").addEventListener("change", ()=>updateErgWorkLineNC(siteId, idx));
+    row.querySelector(".erW_nc").addEventListener("change", ()=>updateErgWorkLineNC(siteId, idx));
+    row.querySelector(".erQty_nc").addEventListener("input", ()=>updateErgWorkLineNC(siteId, idx));
+  });
+}
+function addErgWorkLineNC(siteId){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.ergWorks.push({buildingId:null, workId:null, qty:0, unitPriceOverride:null});
+  saveAll();
+  renderErgWorkLinesNC(siteId, decl);
+}
+function removeErgWorkLineNC(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.ergWorks.splice(idx,1);
+  saveAll();
+  renderErgWorkLinesNC(siteId, decl);
+}
+function updateErgWorkLineNC(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  const b=document.querySelector(`.erB_nc[data-idx="${idx}"]`);
+  const w=document.querySelector(`.erW_nc[data-idx="${idx}"]`);
+  const q=document.querySelector(`.erQty_nc[data-idx="${idx}"]`);
+
+  const bId=parseInt(b.value,10);
+  const wId=parseInt(w.value,10);
+  decl.ergWorks[idx].buildingId = Number.isFinite(bId)?bId:null;
+  decl.ergWorks[idx].workId = Number.isFinite(wId)?wId:null;
+  decl.ergWorks[idx].qty = num(q.value);
+  saveAll();
+}
+
+function saveDecl(siteId){
+  saveDeclQuick(siteId);
+  alert("Αποθηκεύτηκε!");
+}
+
+/* ---- Machines lines ---- */
+function renderMachLines(siteId, decl){
+  const container=document.getElementById("machLines");
+  if(!container) return;
+  const opts=machineOptions();
+  container.innerHTML="";
+
+  decl.machinesUsed = Array.isArray(decl.machinesUsed)?decl.machinesUsed:[];
+  if(decl.machinesUsed.length===0){
+    container.innerHTML=`<div class="note">Δεν υπάρχουν μηχανήματα.</div>`;
+    return;
+  }
+
+  decl.machinesUsed.forEach((ln, idx)=>{
+    const m = state.machines.find(x=>x.id===ln.machineId);
+    const mode = (ln.mode==="hourly") ? "hourly" : "daily";
+    const hours = num(ln.hours);
+    const dailyCost = m ? num(m.dailyCost) : 0;
+    const hourlyCost = m ? num(m.hourlyCost) : 0;
+    const cost = (mode==="hourly") ? hours*hourlyCost : dailyCost;
+
+    const row=document.createElement("div");
+    row.className="row"; row.style.margin="6px 0";
+    row.innerHTML=`
+      <select class="wide machSel" data-idx="${idx}">${opts}</select>
+      <select class="machMode" data-idx="${idx}">
+        <option value="daily" ${mode==="daily"?"selected":""}>Ημερήσιο</option>
+        <option value="hourly" ${mode==="hourly"?"selected":""}>Ωριαίο</option>
+      </select>
+      <span class="note">Ώρες (αν Ωριαίο):</span>
+      <input class="small machHours" data-idx="${idx}" type="number" step="0.5" value="${hours||""}" placeholder="π.χ. 4">
+      <span class="pill">Κόστος: ${cost.toFixed(2)}€</span>
+      <button class="soft" onclick="removeMachLine(${siteId}, ${idx})">🧹</button>
+    `;
+    container.appendChild(row);
+
+    const sel=row.querySelector(".machSel");
+    sel.value = ln.machineId ? String(ln.machineId) : "";
+    sel.addEventListener("change", ()=>updateMachLine(siteId, idx));
+    row.querySelector('.machMode').addEventListener('change', ()=>{ decl.machinesUsed[idx]._autoMode=false; updateMachLine(siteId, idx); });
+    row.querySelector(".machHours").addEventListener("input", ()=>updateMachLine(siteId, idx));
+  });
+}
+function addMachLine(siteId){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.machinesUsed.push({machineId:null, mode:"hourly", hours:0});
+  saveAll();
+  updateLiveSummary(siteId);
+  renderMachLines(siteId, decl);
+}
+function removeMachLine(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.machinesUsed.splice(idx,1);
+  saveAll();
+  updateLiveSummary(siteId);
+  renderMachLines(siteId, decl);
+}
+function updateMachLine(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  const sel=document.querySelector(`.machSel[data-idx="${idx}"]`);
+  const modeSel=document.querySelector(`.machMode[data-idx="${idx}"]`);
+  const hoursIn=document.querySelector(`.machHours[data-idx="${idx}"]`);
+
+  const machineId=parseInt(sel.value,10);
+  decl.machinesUsed[idx].machineId = Number.isFinite(machineId)?machineId:null;
+const machine = state.machines.find(x=>x.id===decl.machinesUsed[idx].machineId);
+// Αν ο χρήστης δεν έχει "πειράξει" ακόμη τον τρόπο χρέωσης, πάρε default από το προφίλ μηχανήματος
+if(machine && (decl.machinesUsed[idx]._autoMode===undefined || decl.machinesUsed[idx]._autoMode===true)){
+  decl.machinesUsed[idx].mode = (machine.modeDefault==="daily") ? "daily" : "hourly";
+  // συγχρονισμός UI
+  const modeSel2=document.querySelector(`.machMode[data-idx="${idx}"]`);
+  if(modeSel2) modeSel2.value = decl.machinesUsed[idx].mode;
+}
+  decl.machinesUsed[idx].mode = (modeSel.value==="hourly")?"hourly":"daily";
+  decl.machinesUsed[idx].hours = num(hoursIn.value);
+  saveAll();
+  updateLiveSummary(siteId);
+  renderMachLines(siteId, decl);
+}
+
+/* ---- Materials lines ---- */
+function renderMatLines(siteId, decl){
+  const container=document.getElementById("matLines");
+  if(!container) return;
+
+  const mats = state.materials.filter(m=>!m.hidden);
+  container.innerHTML="";
+
+  // normalize storage
+  decl.materialsUsed = Array.isArray(decl.materialsUsed) ? decl.materialsUsed : [];
+
+  if(mats.length===0){
+    container.innerHTML = `<div class="note">Δεν υπάρχουν υλικά.</div>`;
+    return;
+  }
+
+  mats.forEach(m=>{
+    const isUsed = decl.materialsUsed.some(x=>x.materialId===m.id);
+    const row=document.createElement("div");
+    row.className="row";
+    row.style.margin="4px 0";
+    row.innerHTML = `
+      <label style="background:#fff;border:1px solid #d9e1ea;border-radius:10px;padding:8px 10px;display:flex;gap:10px;align-items:center;">
+        <input type="checkbox" class="matChk" data-mid="${m.id}" ${isUsed?'checked':''}>
+        <b>${esc(m.name)}</b>
+        <span class="note">(${esc(m.unit||'μον.')})</span>
+      </label>
+    `;
+    container.appendChild(row);
+
+    row.querySelector(".matChk").addEventListener("change",(e)=>{
+      const mid = parseInt(e.target.dataset.mid,10);
+      if(e.target.checked){
+        if(!decl.materialsUsed.some(x=>x.materialId===mid)){
+          decl.materialsUsed.push({materialId:mid, qty:1});
+        }
+      }else{
+        decl.materialsUsed = decl.materialsUsed.filter(x=>x.materialId!==mid);
+      }
+      saveAll();
+      updateLiveSummary(siteId);
+    });
+  });
+}
+function addMatLine(siteId){ alert("Τα υλικά πλέον επιλέγονται με checkbox από τη λίστα."); }
+function removeMatLine(siteId, idx){ /* no-op */ }
+function updateMatLine(siteId, idx){ /* no-op */ }
+
+/* ---- Apol works lines ---- */
+function renderApolWorkLines(siteId, decl){
+  const container=document.getElementById("apolWorkLines");
+  if(!container) return;
+  const bOpts=buildingOptions(siteId);
+  const wOpts=workAOptions();
+  container.innerHTML="";
+
+  decl.apolWorks = Array.isArray(decl.apolWorks)?decl.apolWorks:[];
+  // Καθαρισμός: αφαιρούμε εντελώς κενές γραμμές
+  decl.apolWorks = decl.apolWorks.filter(x => (x && (x.buildingId || x.workId || (x.note && x.note.trim()))));
+  // Ξεκινάμε πάντα με 1 γραμμή
+  if(decl.apolWorks.length===0){
+    decl.apolWorks = [{buildingId:null, workId:null, note:""}];
+  }
+  saveAll();
+
+  decl.apolWorks.forEach((ln, idx)=>{
+    const row=document.createElement("div");
+    row.className="row"; row.style.margin="6px 0";
+    row.innerHTML=`
+      <select class="apB" data-idx="${idx}">${bOpts}</select>
+      <select class="apW" data-idx="${idx}">${wOpts}</select>
+      <input class="wide apNote" data-idx="${idx}" placeholder="Σημείωση (προαιρετικό)" value="${escAttr(ln.note||"")}">
+      <button class="soft" onclick="removeApolWorkLine(${siteId}, ${idx})">🧹</button>
+    `;
+    container.appendChild(row);
+
+    row.querySelector(".apB").value = ln.buildingId ? String(ln.buildingId) : "";
+    row.querySelector(".apW").value = ln.workId ? String(ln.workId) : "";
+
+    row.querySelector(".apB").addEventListener("change", ()=>updateApolWorkLine(siteId, idx));
+    row.querySelector(".apW").addEventListener("change", ()=>updateApolWorkLine(siteId, idx));
+    row.querySelector(".apNote").addEventListener("input", ()=>updateApolWorkLine(siteId, idx));
+  });
+}
+function addApolWorkLine(siteId){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.apolWorks = Array.isArray(decl.apolWorks)?decl.apolWorks:[];
+  decl.apolWorks.push({buildingId:null, workId:null, note:""});
+  saveAll();
+  renderApolWorkLines(siteId, decl);
+  updateLiveSummary(siteId);
+}
+function removeApolWorkLine(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.apolWorks.splice(idx,1);
+  saveAll();
+  updateLiveSummary(siteId);
+  renderApolWorkLines(siteId, decl);
+}
+function updateApolWorkLine(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  const b=document.querySelector(`.apB[data-idx="${idx}"]`);
+  const w=document.querySelector(`.apW[data-idx="${idx}"]`);
+  const n=document.querySelector(`.apNote[data-idx="${idx}"]`);
+
+  const bId=parseInt(b.value,10);
+  const wId=parseInt(w.value,10);
+  decl.apolWorks[idx].buildingId = Number.isFinite(bId)?bId:null;
+  decl.apolWorks[idx].workId = Number.isFinite(wId)?wId:null;
+  decl.apolWorks[idx].note = (n.value||"").trim();
+  saveAll();
+  updateLiveSummary(siteId);
+}
+
+/* ---- Erg works lines ---- */
+function renderErgWorkLines(siteId, decl){
+  const container=document.getElementById("ergWorkLines");
+  if(!container) return;
+  const bOpts=buildingOptions(siteId);
+  const wOpts=workEOptionsNoCost();
+  container.innerHTML="";
+
+  decl.ergWorks = Array.isArray(decl.ergWorks)?decl.ergWorks:[];
+  // Ξεκινάμε πάντα με 1 γραμμή
+  if(decl.ergWorks.length===0){
+    decl.ergWorks.push({buildingId:null, workId:null, qty:0, unitPriceOverride:null});
+    saveAll();
+  }
+
+  decl.ergWorks.forEach((ln, idx)=>{
+    const w=state.worksE.find(x=>x.id===ln.workId);
+    const basePrice = w ? num(w.pricePerUnit) : 0;
+    const qty=num(ln.qty);
+    const price = (ln.unitPriceOverride!==undefined && ln.unitPriceOverride!==null && ln.unitPriceOverride!=="") ? num(ln.unitPriceOverride) : basePrice;
+    const cost = price*qty;
+
+    const row=document.createElement("div");
+    row.className="row"; row.style.margin="6px 0";
+    row.innerHTML=`
+      <select class="erB" data-idx="${idx}">${bOpts}</select>
+      <select class="erW" data-idx="${idx}">${wOpts}</select>
+      <span class="note">Ποσότητα:</span>
+      <input class="small erQty" data-idx="${idx}" type="number" step="0.01" value="${qty||""}" placeholder="π.χ. 50">
+      <span class="note">Τιμή/μονάδα (€):</span>
+      <input class="small erPrice" data-idx="${idx}" type="number" step="0.01" value="${price||""}" placeholder="auto">
+      <span class="pill">Κόστος: ${cost.toFixed(2)}€</span>
+      <button class="soft" onclick="removeErgWorkLine(${siteId}, ${idx})">🧹</button>
+    `;
+    container.appendChild(row);
+
+    row.querySelector(".erB").value = ln.buildingId ? String(ln.buildingId) : "";
+    row.querySelector(".erW").value = ln.workId ? String(ln.workId) : "";
+
+    row.querySelector(".erB").addEventListener("change", ()=>updateErgWorkLine(siteId, idx));
+    row.querySelector(".erW").addEventListener("change", ()=>updateErgWorkLine(siteId, idx));
+    row.querySelector(".erQty").addEventListener("input", ()=>updateErgWorkLine(siteId, idx));
+    row.querySelector(".erPrice").addEventListener("input", ()=>updateErgWorkLine(siteId, idx));
+  });
+}
+function addErgWorkLine(siteId){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.ergWorks.push({buildingId:null, workId:null, qty:0, unitPriceOverride:null});
+  saveAll();
+  updateLiveSummary(siteId);
+  renderErgWorkLines(siteId, decl);
+}
+function removeErgWorkLine(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  decl.ergWorks.splice(idx,1);
+  saveAll();
+  updateLiveSummary(siteId);
+  renderErgWorkLines(siteId, decl);
+}
+function updateErgWorkLine(siteId, idx){
+  const decl=getDecl(siteId, getSelectedKey());
+  const b=document.querySelector(`.erB[data-idx="${idx}"]`);
+  const w=document.querySelector(`.erW[data-idx="${idx}"]`);
+  const q=document.querySelector(`.erQty[data-idx="${idx}"]`);
+  const p=document.querySelector(`.erPrice[data-idx="${idx}"]`);
+
+  const bId=parseInt(b.value,10);
+  const wId=parseInt(w.value,10);
+  decl.ergWorks[idx].buildingId = Number.isFinite(bId)?bId:null;
+  decl.ergWorks[idx].workId = Number.isFinite(wId)?wId:null;
+  decl.ergWorks[idx].qty = num(q.value);
+
+  // If user clears price field, keep null to use default
+  const pv = (p.value||"").trim();
+  decl.ergWorks[idx].unitPriceOverride = pv==="" ? null : num(p.value);
+  saveAll();
+  updateLiveSummary(siteId);
+  renderErgWorkLines(siteId, decl);
+}
+
+/* ============ TOTALS ============ */
+function computeTotals(siteId, dateKey){
+  const decl=getDecl(siteId, dateKey);
+
+  const laborTech = num(decl.apolTechnicians) * num(state.rates.technicianDaily);
+  const laborWork = num(decl.apolWorkers) * num(state.rates.workerDaily);
+  const laborTotal = laborTech + laborWork;
+  const profit = laborTotal * PROFIT_RATE;
+
+  // machines
+  let machTotal=0;
+  (decl.machinesUsed||[]).forEach(ln=>{
+    const m=state.machines.find(x=>x.id===ln.machineId);
+    if(!m) return;
+    const mode = (ln.mode==="hourly")?"hourly":"daily";
+    machTotal += (mode==="hourly") ? num(ln.hours)*num(m.hourlyCost) : num(m.dailyCost);
+  });
+
+  // materials
+  let matTotal=0;
+  (decl.materialsUsed||[]).forEach(ln=>{
+    const mat=state.materials.find(x=>x.id===ln.materialId);
+    if(!mat) return;
+    matTotal += num(ln.qty)*num(mat.unitCost);
+  });
+
+  // apol works are informational (no cost)
+  let apolWorksTotal=0;
+const apolTotal = laborTotal + profit + machTotal + matTotal + apolWorksTotal;
+
+  // erg works
+  let ergTotal=0;
+  (decl.ergWorks||[]).forEach(ln=>{
+    const w=state.worksE.find(x=>x.id===ln.workId);
+    if(!w) return;
+    const unitPrice = (ln.unitPriceOverride==null) ? num(w.pricePerUnit) : num(ln.unitPriceOverride);
+    ergTotal += unitPrice * num(ln.qty);
+  });
+
+  return { laborTech, laborWork, laborTotal, profit, machTotal, matTotal, apolWorksTotal, apolTotal, ergTotal, grand: apolTotal + ergTotal };
+}
+
+function computeTotalsRange(siteId, startKey, endKey){
+  // inclusive range
+  let cur = startKey;
+  const sum = {
+    laborTech:0, laborWork:0, laborTotal:0, profit:0,
+    machTotal:0, matTotal:0, apolWorksTotal:0,
+    apolTotal:0, ergTotal:0, grand:0,
+    daysCount:0
+  };
+  while(true){
+    const t = computeTotals(siteId, cur);
+    sum.laborTech += t.laborTech;
+    sum.laborWork += t.laborWork;
+    sum.laborTotal += t.laborTotal;
+    sum.profit += t.profit;
+    sum.machTotal += t.machTotal;
+    sum.matTotal += t.matTotal;
+    sum.apolWorksTotal += (t.apolWorksTotal||0);
+    sum.apolTotal += t.apolTotal;
+    sum.ergTotal += t.ergTotal;
+    sum.grand += t.grand;
+    sum.daysCount += 1;
+    if(cur === endKey) break;
+    cur = addDaysKey(cur, 1);
+    // safety to avoid infinite loop
+    if(sum.daysCount > 400) break;
+  }
+  return sum;
+}
+
+
+function computeMeasurementRange(siteId, startKey, endKey){
+  let cur = startKey;
+  const out = {
+    techDays:0, workerDays:0, peopleDays:0,
+    laborTechCost:0, laborWorkerCost:0,
+    machCost:0, matCost:0,
+    machines:{}, // id -> {name, modeDailyCount, hours, cost}
+    materials:{}, // id -> {name, unit, usedCount, cost, qty}
+    daysCount:0
+  };
+
+  const matsById = Object.fromEntries(state.materials.map(m=>[m.id,m]));
+  const machById = Object.fromEntries(state.machines.map(m=>[m.id,m]));
+
+  while(true){
+    const decl = getDecl(siteId, cur);
+
+    const t = computeTotals(siteId, cur);
+    out.laborTechCost += t.laborTech || 0;
+    out.laborWorkerCost += t.laborWork || 0;
+    out.machCost += t.machTotal || 0;
+    out.matCost += t.matTotal || 0;
+
+    out.techDays += num(decl.apolTechnicians);
+    out.workerDays += num(decl.apolWorkers);
+    out.peopleDays += num(decl.sitePeople);
+
+    // machines aggregation
+    (decl.machinesUsed||[]).forEach(ln=>{
+      const m = machById[ln.machineId];
+      if(!m) return;
+      if(!out.machines[m.id]){
+        out.machines[m.id] = {name:m.name, dailyCount:0, hours:0, cost:0};
+      }
+      if(ln.mode==="hourly"){
+        out.machines[m.id].hours += num(ln.hours);
+        out.machines[m.id].cost += num(ln.hours) * num(m.hourlyCost);
+      }else{
+        out.machines[m.id].dailyCount += 1;
+        out.machines[m.id].cost += num(m.dailyCost);
+      }
+    });
+
+    // materials aggregation (checkbox => qty=1 by default)
+    (decl.materialsUsed||[]).forEach(ln=>{
+      const mm = matsById[ln.materialId];
+      if(!mm) return;
+      if(!out.materials[mm.id]){
+        out.materials[mm.id] = {name:mm.name, unit:(mm.unit||'μον.'), qty:0, cost:0, usedDays:0};
+      }
+      out.materials[mm.id].qty += (ln.qty ? num(ln.qty) : 1);
+      out.materials[mm.id].usedDays += 1;
+      out.materials[mm.id].cost += (ln.qty ? num(ln.qty) : 1) * num(mm.unitCost);
+    });
+
+    out.daysCount += 1;
+    if(cur === endKey) break;
+    cur = addDaysKey(cur, 1);
+    if(out.daysCount > 400) break;
+  }
+  return out;
+}
+
+function printMonthlyMeasurement(siteId, withCosts){
+  const s=state.sites.find(x=>x.id===siteId) || {name:"Εργοτάξιο"};
+  const {year, month0, days, monthName} = getMonthCtx();
+  const startKey = keyFromYMD(year, month0+1, 1);
+  const endKey = keyFromYMD(year, month0+1, days);
+
+  const M = computeMeasurementRange(siteId, startKey, endKey);
+
+  const machRows = Object.values(M.machines).sort((a,b)=>a.name.localeCompare(b.name,"el")).map(x=>{
+    const costCell = withCosts ? `${x.cost.toFixed(2)}€` : "-";
+    return `<tr>
+      <td style="text-align:left;">${esc(x.name)}</td>
+      <td>${x.dailyCount}</td>
+      <td>${x.hours.toFixed(2)}</td>
+      <td>${costCell}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="4" style="color:#6b7785;">-</td></tr>`;
+
+  const matRows = Object.values(M.materials).sort((a,b)=>a.name.localeCompare(b.name,"el")).map(x=>{
+    const costCell = withCosts ? `${x.cost.toFixed(2)}€` : "-";
+    return `<tr>
+      <td style="text-align:left;">${esc(x.name)}</td>
+      <td>${x.qty.toFixed(2)} ${esc(x.unit)}</td>
+      <td>${x.usedDays}</td>
+      <td>${costCell}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="4" style="color:#6b7785;">-</td></tr>`;
+
+  const laborTechCell = withCosts ? `${M.laborTechCost.toFixed(2)}€` : "-";
+  const laborWorkerCell = withCosts ? `${M.laborWorkerCost.toFixed(2)}€` : "-";
+  const machCostCell = withCosts ? `${M.machCost.toFixed(2)}€` : "-";
+  const matCostCell = withCosts ? `${M.matCost.toFixed(2)}€` : "-";
+  const totalCell = withCosts ? `${(M.laborTechCost+M.laborWorkerCost+M.machCost+M.matCost).toFixed(2)}€` : "-";
+
+  openModal(`
+    <div id="printArea" class="printPage">
+      <div class="printContent">
+        <div class="printHeader">
+          <img src="logo.png" alt="Logo">
+          <div>
+            <div class="printTitle">ΕΠΙΜΕΤΡΗΣΗ ΜΗΝΑ (${withCosts?'ΜΕ ΚΟΣΤΗ':'ΧΩΡΙΣ ΚΟΣΤΗ'})</div>
+            <div class="printMeta">
+              <div><b>Εργοτάξιο:</b> ${esc(s.name)}</div>
+              <div><b>Μήνας:</b> ${esc(monthName)} ${year}</div>
+              <div><b>Διάστημα:</b> ${startKey} έως ${endKey}</div>
+            </div>
+          </div>
+          <div class="noPrint">
+            <button class="accent" onclick="printWithAssets()">🖨 Εκτύπωση</button>
+          </div>
+        </div>
+
+        <div class="sectionTitle">Απολογιστικά Εργατικά</div>
+<table class="compact">
+  <tr><th>Περιγραφή</th><th>Ποσότητα</th><th>Κόστος</th></tr>
+  <tr><td style="text-align:left;">Τεχνίτες (ημερομίσθια)</td><td>${M.techDays}</td><td>${withCosts ? M.laborTechCost.toFixed(2)+'€' : '-'}</td></tr>
+  <tr><td style="text-align:left;">Εργάτες (ημερομίσθια)</td><td>${M.workerDays}</td><td>${withCosts ? M.laborWorkerCost.toFixed(2)+'€' : '-'}</td></tr>
+  <tr><td colspan="2" style="text-align:right;"><b>Σύνολο</b></td><td><b>${withCosts ? (M.laborTechCost+M.laborWorkerCost).toFixed(2)+'€' : '-'}</b></td></tr>
+</table>
+
+        <div class="sectionTitle">Μηχανήματα (ανά μηχάνημα)</div>
+        <table class="compact">
+          <tr><th style="text-align:left;">Μηχάνημα</th><th>Ημερήσιες χρήσεις</th><th>Ώρες (ωριαία)</th><th>Κόστος</th></tr>
+          ${machRows}
+          <tr><td colspan="3" style="text-align:right;"><b>Σύνολο Μηχανημάτων</b></td><td><b>${machCostCell}</b></td></tr>
+        </table>
+
+        <div class="sectionTitle">Υλικά</div>
+        <table class="compact">
+          <tr><th style="text-align:left;">Υλικό</th><th>Ποσότητα</th><th>Ημέρες χρήσης</th><th>Κόστος</th></tr>
+          ${matRows}
+          <tr><td colspan="3" style="text-align:right;"><b>Σύνολο Υλικών</b></td><td><b>${matCostCell}</b></td></tr>
+        </table>
+
+        <div class="totBox" style="margin-top:10px;">
+          <div><b>Σύνολο:</b> ${totalCell}</div>
+        </div>
+
+        <div class="signatureRow" style="margin-top:46px;">
+          <div class="signatureBox">
+            Ο Υπεύθυνος Εργασιών<br><br><br>_____________________
+          </div>
+          <div class="signatureBox">
+            Ο Υπεύθυνος Εταιρείας<br>
+            Budos Alban<br><br>_____________________
+          </div>
+        </div>
+
+      </div>
+    </div>
+  `);
+}
+
+/* ============ PDF ============ */
+function openPDFChooser(siteId){
+  const s=state.sites.find(x=>x.id===siteId); if(!s) return;
+  openModal(`
+    <h3>PDF - Επιλογή</h3>
+    <div class="note"><b>Εργοτάξιο:</b> ${esc(s.name)} • <b>Ημερομηνία:</b> ${getSelectedKey()}</div>
+
+    <button class="soft" onclick="askCostsAndRun('daily', ${siteId})">📄 Ημερήσιο PDF</button>
+    <button class="soft" onclick="askCostsAndEmail('daily', ${siteId})">✉️ Αποστολή Gmail (Ημερήσιο)</button>
+    <button class="soft" onclick="askCostsAndRun('weekly', ${siteId})">📄 Εβδομαδιαίο PDF</button>
+    <button class="soft" onclick="askCostsAndEmail('weekly', ${siteId})">✉️ Αποστολή Gmail (Εβδομαδιαίο)</button>
+    <button class="soft" onclick="askCostsAndRun('monthly', ${siteId})">📄 Μηνιαίο PDF</button>
+    <button class="soft" onclick="askCostsAndEmail('monthly', ${siteId})">✉️ Αποστολή Gmail (Μηνιαίο)</button>
+    <button class="soft" onclick="askCostsAndRun('measurement', ${siteId})">📊 Επιμέτρηση Μήνα</button>
+    <button class="soft" onclick="askCostsAndEmail('measurement', ${siteId})">✉️ Αποστολή Gmail (Επιμέτρηση)</button>
+
+    <hr>
+    <button class="soft" onclick="openSite(${siteId})">Πίσω</button>
+  `);
+}
+
+function askCostsAndRun(kind, siteId){
+  const withCosts = confirm("Θέλεις ΜΕ κόστη;\nOK = ΜΕ κόστη, Cancel = ΧΩΡΙΣ κόστη");
+  if(kind==='daily'){
+    return withCosts ? printDailyPDF(siteId) : printDailyPDF_NoCosts(siteId);
+  }
+  if(kind==='weekly'){
+    return withCosts ? printWeeklyPDF(siteId) : printWeeklyPDF_NoCosts(siteId);
+  }
+  if(kind==='monthly'){
+    return withCosts ? printMonthlyPDF(siteId) : printMonthlyPDF_NoCosts(siteId);
+  }
+  if(kind==='measurement'){
+    return printMonthlyMeasurement(siteId, withCosts);
+  }
+}
+
+function kindLabel(kind){
+  if(kind==='daily') return "Ημερήσιο";
+  if(kind==='weekly') return "Εβδομαδιαίο";
+  if(kind==='monthly') return "Μηνιαίο";
+  if(kind==='measurement') return "Επιμέτρηση Μήνα";
+  return "PDF";
+}
+
+function askCostsAndEmail(kind, siteId){
+  const s=state.sites.find(x=>x.id===siteId) || {name:"Εργοτάξιο"};
+  const dateKey = getSelectedKey();
+  const withCosts = confirm("Θέλεις ΜΕ κόστη?\nOK = ΜΕ κόστη, Cancel = ΧΩΡΙΣ κόστη");
+
+  const label = kindLabel(kind);
+  const costsLabel = withCosts ? "ΜΕ κόστη" : "ΧΩΡΙΣ κόστη";
+
+  const subject = `${label} (${costsLabel}) • ${s.name} • ${dateKey}`;
+
+  const body = `Καλησπέρα,
+
+Στέλνω το ${label} για το εργοτάξιο "${s.name}" (${dateKey}) (${costsLabel}).
+
+Παρακαλώ επισυνάπτω το PDF.
+
+Με εκτίμηση.`;
+
+  const gmailURL = "https://mail.google.com/mail/?view=cm&fs=1"
+    + "&su=" + encodeURIComponent(subject)
+    + "&body=" + encodeURIComponent(body);
+
+  window.open(gmailURL, "_blank");
+}
+
+
+function openPDFChooserNoCosts(siteId){
+  const s=state.sites.find(x=>x.id===siteId); if(!s) return;
+  openModal(`
+    <h3>PDF (ΧΩΡΙΣ ΚΟΣΤΗ) - Επιλογή</h3>
+    <div class="note"><b>Εργοτάξιο:</b> ${esc(s.name)} • <b>Ημερομηνία:</b> ${getSelectedKey()}</div>
+    <button class="soft" onclick="printDailyPDF_NoCosts(${siteId})">📄 Ημερήσιο PDF (χωρίς κόστη)</button>
+    <button class="soft" onclick="printWeeklyPDF_NoCosts(${siteId})">📄 Εβδομαδιαίο PDF (σύνολα χωρίς κόστη)</button>
+    <button class="soft" onclick="printMonthlyPDF_NoCosts(${siteId})">📄 Μηνιαίο PDF (σύνολα χωρίς κόστη)</button>
+    <hr>
+    <button class="soft" onclick="openSite(${siteId})">Πίσω</button>
+  `);
+}
+
+function buildDailyPage_NoCosts(siteId, dateKey){
+  const s=state.sites.find(x=>x.id===siteId) || {name:"Εργοτάξιο"};
+  const decl=getDecl(siteId, dateKey);
+
+  const buildings = (state.siteData[String(siteId)]?.buildings||[]);
+  const bName = (bid)=>{ const b=buildings.find(x=>x.id===bid); return b?b.name:"-"; };
+  const aName = (wid)=>{ const w=state.worksA.find(x=>x.id===wid); return w?w.name:"-"; };
+  const eName = (wid)=>{ const w=state.worksE.find(x=>x.id===wid); return w?w.name:"-"; };
+
+  const machRows = (decl.machinesUsed||[]).map(ln=>{
+    const m=state.machines.find(x=>x.id===ln.machineId);
+    if(!m) return "";
+    const mode = (ln.mode==="hourly")?"Ωριαίο":"Ημερήσιο";
+    return `<tr><td>${esc(m.name)}</td><td>${mode}</td><td>${ln.mode==="hourly"?num(ln.hours).toFixed(2):"-"}</td></tr>`;
+  }).join("") || `<tr><td colspan="3" style="color:#6b7785;">-</td></tr>`;
+
+  const matRows = (decl.materialsUsed||[]).map(ln=>{
+    const m=state.materials.find(x=>x.id===ln.materialId);
+    if(!m) return "";
+    return `<tr><td>${esc(m.name)}</td><td>${num(ln.qty).toFixed(2)} ${esc(m.unit||"")}</td></tr>`;
+  }).join("") || `<tr><td colspan="2" style="color:#6b7785;">-</td></tr>`;
+
+  const apolWorkRows = (decl.apolWorks||[]).map(ln=>{
+    return `<tr><td>${esc(bName(ln.buildingId))}</td><td>${esc(aName(ln.workId))}</td><td>${esc(ln.note||"")}</td></tr>`;
+  }).join("") || `<tr><td colspan="3" style="color:#6b7785;">-</td></tr>`;
+
+  const ergWorkRows = (decl.ergWorks||[]).map(ln=>{
+    return `<tr><td>${esc(bName(ln.buildingId))}</td><td>${esc(eName(ln.workId))}</td><td>${num(ln.qty).toFixed(2)}</td></tr>`;
+  }).join("") || `<tr><td colspan="3" style="color:#6b7785;">-</td></tr>`;
+
+  const header = buildPrintHeader(
+    "Δήλωση Ημέρας",
+    `Εργοτάξιο: <b>${esc(s.name)}</b><br>Ημερομηνία: <b>${dateKey}</b><br>Περίοδος: <b>Ημερήσια</b><br>Σύνολο ατόμων (ημέρας): <b>${num(decl.sitePeople)}</b>`
+  );
+
+  return header + `
+    <div class="sectionTitle">ΣΤΟΙΧΕΙΑ ΗΜΕΡΑΣ</div>
+    <table class="compact">
+      <tr><th>Περιγραφή</th><th>Τιμή</th></tr>
+      <tr><td>Απολογιστικοί Τεχνίτες</td><td>${num(decl.apolTechnicians)}</td></tr>
+      <tr><td>Απολογιστικοί Εργάτες</td><td>${num(decl.apolWorkers)}</td></tr>
+    </table>
+
+    <div class="sectionTitle">ΜΗΧΑΝΗΜΑΤΑ</div>
+    <table class="compact">
+      <tr><th>Μηχάνημα</th><th>Τρόπος</th><th>Ώρες</th></tr>
+      ${machRows}
+    </table>
+
+    <div class="sectionTitle">ΥΛΙΚΑ</div>
+    <table class="compact">
+      <tr><th>Υλικό</th><th>Ποσότητα</th></tr>
+      ${matRows}
+    </table>
+
+    <div class="sectionTitle">ΑΠΟΛΟΓΙΣΤΙΚΕΣ ΕΡΓΑΣΙΕΣ</div>
+    <table class="compact">
+      <tr><th>Κτίριο</th><th>Εργασία</th><th>Σημείωση</th></tr>
+      ${apolWorkRows}
+    </table>
+
+    <div class="sectionTitle">ΕΡΓΟΛΑΒΙΚΕΣ ΕΡΓΑΣΙΕΣ</div>
+    <table class="compact">
+      <tr><th>Κτίριο</th><th>Εργασία</th><th>Ποσότητα</th></tr>
+      ${ergWorkRows}
+    </table>
+
+    ${decl.notes ? `<div class="card"><b>Σημειώσεις:</b><br>${esc(decl.notes)}</div>` : ``}
+  `;
+}
+
+function printDailyPDF_NoCosts(siteId){
+  const dateKey=getSelectedKey();
+  const html = wrapPrintArea(buildDailyPage_NoCosts(siteId, dateKey));
+  document.getElementById("modalBody").innerHTML=html;
+  document.getElementById("modal").style.display="block";
+  printWithAssets();
+}
+
+function aggregateRange_NoCosts(siteId, startKey, endKey){
+  // Aggregates quantities/hours without costs
+  let cur=startKey;
+  const agg={
+    sitePeople:0,
+    apolTechnicians:0,
+    apolWorkers:0,
+    machines:{}, // id -> {name, dailyCount, hours}
+    materials:{}, // id -> {name, unit, qty}
+    ergWorks:{}, // workId -> {name, unitLabel, qty}
+    days:0
+  };
+  while(true){
+    const decl=getDecl(siteId, cur);
+    agg.sitePeople += num(decl.sitePeople);
+    agg.apolTechnicians += num(decl.apolTechnicians);
+    agg.apolWorkers += num(decl.apolWorkers);
+
+    (decl.machinesUsed||[]).forEach(ln=>{
+      const m=state.machines.find(x=>x.id===ln.machineId);
+      if(!m) return;
+      if(!agg.machines[m.id]) agg.machines[m.id]={name:m.name, dailyCount:0, hours:0};
+      agg.machines[m.id].dailyCount += 1;
+      if(ln.mode==="hourly") agg.machines[m.id].hours += num(ln.hours);
+    });
+
+    (decl.materialsUsed||[]).forEach(ln=>{
+      const mat=state.materials.find(x=>x.id===ln.materialId);
+      if(!mat) return;
+      if(!agg.materials[mat.id]) agg.materials[mat.id]={name:mat.name, unit:mat.unit||"", qty:0};
+      agg.materials[mat.id].qty += num(ln.qty);
+    });
+
+    (decl.ergWorks||[]).forEach(ln=>{
+      const w=state.worksE.find(x=>x.id===ln.workId);
+      if(!w) return;
+      const unitLabel = w.unitType==="m2" ? "m²" : (w.unitType==="lm" ? "τρέχον" : "αποκοπή");
+      if(!agg.ergWorks[w.id]) agg.ergWorks[w.id]={name:w.name, unitLabel, qty:0};
+      agg.ergWorks[w.id].qty += num(ln.qty);
+    });
+
+    agg.days += 1;
+    if(cur===endKey) break;
+    cur = addDaysKey(cur,1);
+    if(agg.days>400) break;
+  }
+  return agg;
+}
+
+function buildRangeTotalsPage_NoCosts(siteId, title, periodHtml, startKey, endKey){
+  const s=state.sites.find(x=>x.id===siteId) || {name:"Εργοτάξιο"};
+  const agg=aggregateRange_NoCosts(siteId, startKey, endKey);
+
+  const machRows = Object.values(agg.machines).map(x=>{
+    return `<tr><td>${esc(x.name)}</td><td>${x.dailyCount}</td><td>${x.hours.toFixed(2)}</td></tr>`;
+  }).join("") || `<tr><td colspan="3" style="color:#6b7785;">-</td></tr>`;
+
+  const matRows = Object.values(agg.materials).map(x=>{
+    return `<tr><td>${esc(x.name)}</td><td>${x.qty.toFixed(2)} ${esc(x.unit||"")}</td></tr>`;
+  }).join("") || `<tr><td colspan="2" style="color:#6b7785;">-</td></tr>`;
+
+  const workRows = Object.values(agg.ergWorks).map(x=>{
+    return `<tr><td>${esc(x.name)}</td><td>${x.qty.toFixed(2)} (${esc(x.unitLabel)})</td></tr>`;
+  }).join("") || `<tr><td colspan="2" style="color:#6b7785;">-</td></tr>`;
+
+  const header = buildPrintHeader(
+    title,
+    `Εργοτάξιο: <b>${esc(s.name)}</b><br>${periodHtml}<br>Περίοδος: <b>${esc(title.includes("Εβδομάδας")?"Εβδομαδιαία":"Μηνιαία")}</b>`
+  );
+
+  return header + `
+    <div class="sectionTitle">ΣΥΝΟΛΑ ΠΕΡΙΟΔΟΥ</div>
+    <table>
+      <tr><th>Περιγραφή</th><th>Σύνολο</th></tr>
+      <tr><td>Απολογιστικοί Τεχνίτες (άθροισμα ημερών)</td><td>${agg.apolTechnicians}</td></tr>
+      <tr><td>Απολογιστικοί Εργάτες (άθροισμα ημερών)</td><td>${agg.apolWorkers}</td></tr>
+      <tr><td>Ημέρες περιόδου</td><td>${agg.days}</td></tr>
+    </table>
+
+    <div class="sectionTitle">ΜΗΧΑΝΗΜΑΤΑ (χωρίς κόστη)</div>
+    <table>
+      <tr><th>Μηχάνημα</th><th>Εμφανίσεις (ημέρες)</th><th>Ώρες (μόνο αν Ωριαίο)</th></tr>
+      ${machRows}
+    </table>
+
+    <div class="sectionTitle">ΥΛΙΚΑ (χωρίς κόστη)</div>
+    <table>
+      <tr><th>Υλικό</th><th>Ποσότητα</th></tr>
+      ${matRows}
+    </table>
+
+    <div class="sectionTitle">ΕΡΓΟΛΑΒΙΚΕΣ ΕΡΓΑΣΙΕΣ (ποσότητες χωρίς κόστη)</div>
+    <table>
+      <tr><th>Εργασία</th><th>Σύνολο Ποσότητας</th></tr>
+      ${workRows}
+    </table>
+
+    <div class="note">Η αναφορά δείχνει σύνολα για όλη την περίοδο.</div>
+  `;
+}
+
+function printWeeklyPDF_NoCosts(siteId){
+  const base=getSelectedKey();
+  const start=startOfWeekKey(base);
+  const end=addDaysKey(start,6);
+
+  const page = buildRangeTotalsPage_NoCosts(
+    siteId,
+    "Δελτίο Εβδομάδας",
+    `Περίοδος: <b>${start} - ${end}</b>`,
+    start, end
+  );
+
+  const html = wrapPrintArea(page);
+  document.getElementById("modalBody").innerHTML=html;
+  document.getElementById("modal").style.display="block";
+  printWithAssets();
+}
+
+function printMonthlyPDF_NoCosts(siteId){
+  const {year, month0, days, monthName}=getMonthCtx();
+  const start = keyFromYMD(year, month0+1, 1);
+  const end = keyFromYMD(year, month0+1, days);
+
+  const page = buildRangeTotalsPage_NoCosts(
+    siteId,
+    "Δελτίο Μήνα",
+    `Μήνας: <b>${monthName} ${year}</b>`,
+    start, end
+  );
+
+  const html = wrapPrintArea(page);
+  document.getElementById("modalBody").innerHTML=html;
+  document.getElementById("modal").style.display="block";
+  printWithAssets();
+}
+
+
+function buildPrintHeader(title, metaHtml){
+  return `
+    <div class="printHeader">
+      <img src="logo.png" alt="Logo">
+      <div style="flex:1;">
+        <div class="printTitle">${title}</div>
+        <div class="printMeta">${metaHtml}<br>Εταιρεία: <b>BUDOS CONSTRUCTION</b></div>
+      </div>
+      <div class="printMeta" style="text-align:right;">
+        Εκτύπωση:<br><b>${new Date().toLocaleDateString("el-GR")}</b>
+      </div>
+    </div>
+  `;
+}
+function wrapPrintArea(inner){
+  return `
+    <div id="printArea" class="printPage"><div class="printContent">${inner}</div></div>
+    <button class="noPrint" onclick="printWithAssets()">Εκτύπωση</button>
+  `;
+}
+
+/* Daily block (fits 1 page) */
+function buildDailyPage(siteId, dateKey){
+  const s=state.sites.find(x=>x.id===siteId) || {name:"Εργοτάξιο"};
+  const decl=getDecl(siteId, dateKey);
+  const totals=computeTotals(siteId, dateKey);
+
+  const buildings = (state.siteData[String(siteId)]?.buildings||[]);
+  const bName = (bid)=>{
+    const b=buildings.find(x=>x.id===bid); return b?b.name:"-";
+  };
+  const aName = (wid)=>{
+    const w=state.worksA.find(x=>x.id===wid); return w?w.name:"-";
+  };
+  const eName = (wid)=>{
+    const w=state.worksE.find(x=>x.id===wid); return w?w.name:"-";
+  };
+
+  const machRows = (decl.machinesUsed||[]).map(ln=>{
+    const m=state.machines.find(x=>x.id===ln.machineId);
+    if(!m) return "";
+    const mode = (ln.mode==="hourly")?"Ωριαίο":"Ημερήσιο";
+    const cost = (ln.mode==="hourly") ? num(ln.hours)*num(m.hourlyCost) : num(m.dailyCost);
+    return `<tr><td>${esc(m.name)}</td><td>${mode}</td><td>${ln.mode==="hourly"?num(ln.hours).toFixed(2):"-"}</td><td>${cost.toFixed(2)}€</td></tr>`;
+  }).join("") || `<tr><td colspan="4" style="color:#6b7785;">-</td></tr>`;
+
+  const matRows = (decl.materialsUsed||[]).map(ln=>{
+    const m=state.materials.find(x=>x.id===ln.materialId);
+    if(!m) return "";
+    const cost = num(ln.qty)*num(m.unitCost);
+    return `<tr><td>${esc(m.name)}</td><td>${num(ln.qty).toFixed(2)} ${esc(m.unit||"")}</td><td>${num(m.unitCost).toFixed(2)}€</td><td>${cost.toFixed(2)}€</td></tr>`;
+  }).join("") || `<tr><td colspan="4" style="color:#6b7785;">-</td></tr>`;
+
+  const apolWorkRows = (decl.apolWorks||[]).map(ln=>{
+    return `<tr><td>${esc(bName(ln.buildingId))}</td><td>${esc(aName(ln.workId))}</td><td>${esc(ln.note||"")}</td></tr>`;
+  }).join("") || `<tr><td colspan="3" style="color:#6b7785;">-</td></tr>`;
+
+  const ergWorkRows = (decl.ergWorks||[]).map(ln=>{
+    const w=state.worksE.find(x=>x.id===ln.workId);
+    const base = w ? num(w.pricePerUnit) : 0;
+    const price = (ln.unitPriceOverride==null) ? base : num(ln.unitPriceOverride);
+    const cost = price*num(ln.qty);
+    return `<tr><td>${esc(bName(ln.buildingId))}</td><td>${esc(eName(ln.workId))}</td><td>${num(ln.qty).toFixed(2)}</td><td>${price.toFixed(2)}€</td><td>${cost.toFixed(2)}€</td></tr>`;
+  }).join("") || `<tr><td colspan="5" style="color:#6b7785;">-</td></tr>`;
+
+  const header = buildPrintHeader(
+    "Δήλωση Ημέρας (1 σελίδα)",
+    `Εργοτάξιο: <b>${esc(s.name)}</b><br>Ημερομηνία: <b>${dateKey}</b><br>Περίοδος: <b>Ημερήσια</b><br>Σύνολο ατόμων (ημέρας): <b>${num(decl.sitePeople)}</b>`
+  );
+
+  return header + `
+    <div class="sectionTitle">ΑΠΟΛΟΓΙΣΤΙΚΑ</div>
+    <table class="compact">
+      <tr><th>Κατηγορία</th><th>Ποσό</th></tr>
+      <tr><td>Τεχνίτες (${num(decl.apolTechnicians)} × ${num(state.rates.technicianDaily).toFixed(2)}€)</td><td>${totals.laborTech.toFixed(2)}€</td></tr>
+      <tr><td>Εργάτες (${num(decl.apolWorkers)} × ${num(state.rates.workerDaily).toFixed(2)}€)</td><td>${totals.laborWork.toFixed(2)}€</td></tr>
+      <tr><td><b>Σύνολο Εργατικών</b></td><td><b>${totals.laborTotal.toFixed(2)}€</b></td></tr>
+      <tr><td>Εργολαβικό Όφελος (+${Math.round(PROFIT_RATE*100)}%)</td><td>${totals.profit.toFixed(2)}€</td></tr>
+      <tr><td>Σύνολο Μηχανημάτων</td><td>${totals.machTotal.toFixed(2)}€</td></tr>
+      <tr><td>Σύνολο Υλικών</td><td>${totals.matTotal.toFixed(2)}€</td></tr>
+            <tr><td><b>Σύνολο Απολογιστικών</b></td><td><b>${totals.apolTotal.toFixed(2)}€</b></td></tr>
+    </table>
+
+    <div class="sectionTitle">ΜΗΧΑΝΗΜΑΤΑ</div>
+    <table class="compact">
+      <tr><th>Μηχάνημα</th><th>Τρόπος</th><th>Ώρες</th><th>Κόστος</th></tr>
+      ${machRows}
+    </table>
+
+    <div class="sectionTitle">ΥΛΙΚΑ</div>
+    <table class="compact">
+      <tr><th>Υλικό</th><th>Ποσότητα</th><th>€/Μονάδα</th><th>Κόστος</th></tr>
+      ${matRows}
+    </table>
+
+    <div class="sectionTitle">ΑΠΟΛΟΓΙΣΤΙΚΕΣ ΕΡΓΑΣΙΕΣ</div>
+    <table class="compact">
+      <tr><th>Κτίριο</th><th>Εργασία</th><th>Σημείωση</th></tr>
+      ${apolWorkRows}
+    </table>
+
+    <div class="sectionTitle">ΕΡΓΟΛΑΒΙΚΑ</div>
+    <table class="compact">
+      <tr><th>Κτίριο</th><th>Εργασία</th><th>Ποσότητα</th><th>Τιμή</th><th>Κόστος</th></tr>
+      ${ergWorkRows}
+    </table>
+
+    <div class="totBox">
+      <div><b>Σύνολο Απολογιστικών:</b> ${totals.apolTotal.toFixed(2)}€</div>
+      <div><b>Σύνολο Εργολαβικών:</b> ${totals.ergTotal.toFixed(2)}€</div>
+      <div><b>Γενικό Σύνολο:</b> ${totals.grand.toFixed(2)}€</div>
+    </div>
+
+    ${decl.notes ? `<div class="card"><b>Σημειώσεις:</b><br>${esc(decl.notes)}</div>` : ``}
+  `;
+}
+
+function printDailyPDF(siteId){
+  const dateKey=getSelectedKey();
+  const html = wrapPrintArea(buildDailyPage(siteId, dateKey));
+  document.getElementById("modalBody").innerHTML=html;
+  document.getElementById("modal").style.display="block";
+  printWithAssets();
+}
+function printWeeklyPDF(siteId){
+  const base=getSelectedKey();
+  const start=startOfWeekKey(base);
+  const end=addDaysKey(start,6);
+  const s=state.sites.find(x=>x.id===siteId) || {name:"Εργοτάξιο"};
+  const totals = computeTotalsRange(siteId, start, end);
+
+  const header = buildPrintHeader(
+    "Δελτίο Εβδομάδας (Σύνολα)",
+    `Εργοτάξιο: <b>${esc(s.name)}</b><br>Περίοδος: <b>${start} - ${end}</b><br>Περίοδος: <b>Εβδομαδιαία</b>`
+  );
+
+  const page = `
+    <div class="sectionTitle">ΣΥΝΟΛΑ ΕΒΔΟΜΑΔΑΣ</div>
+    <table>
+      <tr><th>Κατηγορία</th><th>Ποσό</th></tr>
+      <tr><td>Τεχνίτες (απολογιστικά)</td><td>${totals.laborTech.toFixed(2)}€</td></tr>
+      <tr><td>Εργάτες (απολογιστικά)</td><td>${totals.laborWork.toFixed(2)}€</td></tr>
+      <tr><td><b>Σύνολο Εργατικών</b></td><td><b>${totals.laborTotal.toFixed(2)}€</b></td></tr>
+      <tr><td>Εργολαβικό Όφελος (+${Math.round(PROFIT_RATE*100)}%)</td><td>${totals.profit.toFixed(2)}€</td></tr>
+      <tr><td>Μηχανήματα</td><td>${totals.machTotal.toFixed(2)}€</td></tr>
+      <tr><td>Υλικά</td><td>${totals.matTotal.toFixed(2)}€</td></tr>
+      <tr><td><b>Σύνολο Απολογιστικών</b></td><td><b>${totals.apolTotal.toFixed(2)}€</b></td></tr>
+      <tr><td><b>Σύνολο Εργολαβικών</b></td><td><b>${totals.ergTotal.toFixed(2)}€</b></td></tr>
+      <tr><td><b>Γενικό Σύνολο</b></td><td><b>${totals.grand.toFixed(2)}€</b></td></tr>
+    </table>
+    <div class="note">Η αναφορά δείχνει σύνολα για όλη την εβδομάδα (όχι ανά ημέρα).</div>
+  `;
+
+  const html = wrapPrintArea(header + page);
+  document.getElementById("modalBody").innerHTML=html;
+  document.getElementById("modal").style.display="block";
+  printWithAssets();
+}
+function printMonthlyPDF(siteId){
+  const {year, month0, days, monthName}=getMonthCtx();
+  const s=state.sites.find(x=>x.id===siteId) || {name:"Εργοτάξιο"};
+  const start = keyFromYMD(year, month0+1, 1);
+  const end = keyFromYMD(year, month0+1, days);
+  const totals = computeTotalsRange(siteId, start, end);
+
+  const header = buildPrintHeader(
+    "Δελτίο Μήνα (Σύνολα)",
+    `Εργοτάξιο: <b>${esc(s.name)}</b><br>Μήνας: <b>${monthName} ${year}</b><br>Περίοδος: <b>Μηνιαία</b>`
+  );
+
+  const page = `
+    <div class="sectionTitle">ΣΥΝΟΛΑ ΜΗΝΑ</div>
+    <table>
+      <tr><th>Κατηγορία</th><th>Ποσό</th></tr>
+      <tr><td>Τεχνίτες (απολογιστικά)</td><td>${totals.laborTech.toFixed(2)}€</td></tr>
+      <tr><td>Εργάτες (απολογιστικά)</td><td>${totals.laborWork.toFixed(2)}€</td></tr>
+      <tr><td><b>Σύνολο Εργατικών</b></td><td><b>${totals.laborTotal.toFixed(2)}€</b></td></tr>
+      <tr><td>Εργολαβικό Όφελος (+${Math.round(PROFIT_RATE*100)}%)</td><td>${totals.profit.toFixed(2)}€</td></tr>
+      <tr><td>Μηχανήματα</td><td>${totals.machTotal.toFixed(2)}€</td></tr>
+      <tr><td>Υλικά</td><td>${totals.matTotal.toFixed(2)}€</td></tr>
+      <tr><td><b>Σύνολο Απολογιστικών</b></td><td><b>${totals.apolTotal.toFixed(2)}€</b></td></tr>
+      <tr><td><b>Σύνολο Εργολαβικών</b></td><td><b>${totals.ergTotal.toFixed(2)}€</b></td></tr>
+      <tr><td><b>Γενικό Σύνολο</b></td><td><b>${totals.grand.toFixed(2)}€</b></td></tr>
+    </table>
+    <div class="note">Η αναφορά δείχνει σύνολα για όλο τον μήνα (όχι ανά ημέρα).</div>
+  `;
+
+  const html = wrapPrintArea(header + page);
+  document.getElementById("modalBody").innerHTML=html;
+  document.getElementById("modal").style.display="block";
+  printWithAssets();
+}
+
+/* ============ END ============ */
+</script>
+</body>
+</html>
